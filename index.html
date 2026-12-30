@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>M4U Shopping — Mobile Storefront</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --brand: #e11d48;
+      --brand-dark: #be123c;
+      --accent: #0f172a;
+      --ok: #059669;
+      --warn: #d97706;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 76px;
+      overflow-x: hidden;
+    }
+    .ticker {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ticker button {
+      background: var(--brand);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .brand span { color: var(--brand); }
+    .search-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .badge-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    main.page { padding: 12px; display: none; }
+    main.page.active { display: block; }
+    .hero {
+      background: linear-gradient(135deg, #111827, #881337);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; }
+    .hero p { margin: 0 0 12px; font-size: 13px; opacity: 0.9; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-dark { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 1 / 1;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      cursor: pointer;
+      position: relative;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .title { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .meta { font-size: 11px; color: var(--muted); }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-top: auto; }
+    .price { font-size: 15px; font-weight: 900; }
+    .mrp { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+    .off { font-size: 11px; color: var(--ok); font-weight: 800; }
+    .split-cats { display: grid; grid-template-columns: 112px 1fr; gap: 10px; min-height: 60dvh; }
+    .cat-list { display: flex; flex-direction: column; gap: 6px; }
+    .cat-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cat-item.active { border-color: var(--brand); color: var(--brand); background: #fff1f2; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .field input, .field select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 999px; margin-top: 3px; flex-shrink: 0;
+      background: var(--line);
+    }
+    .dot.done { background: var(--ok); }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 30;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-btn.active { color: var(--brand); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="shell" id="app">
+  <div class="ticker">
+    <span id="tickerText">Use code M4U20 for extra savings</span>
+    <button onclick="openModal('couponModal')">Coupons</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand" onclick="go('home')">M4U<span>Shop</span></div>
+    <div class="search-pill" onclick="go('search')">
+      <span>Search</span>
+      <strong style="margin-left:auto;color:var(--brand);font-size:11px;">Photo</strong>
+    </div>
+    <button class="icon-btn" onclick="go('track')" title="Track">📦</button>
+    <button class="icon-btn" onclick="go('cart')" title="Cart">
+      🛒<span class="badge-dot" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <!-- HOME -->
+  <main class="page active" id="page-home">
+    <div class="hero">
+      <h1 id="heroTitle">Everyday Style & Essentials</h1>
+      <p id="heroSub">Fast COD delivery, same-category picks, and live coupon mailbox.</p>
+      <button class="btn btn-primary" onclick="go('cats')">Explore Categories</button>
+    </div>
+
+    <div class="chips" id="homeChips"></div>
+
+    <div class="section-title">
+      <span id="secTrending">Trending Picks</span>
+      <span class="meta" id="currencyTag">INR ₹</span>
+    </div>
+    <div class="grid" id="homeGrid"></div>
+  </main>
+
+  <!-- CATEGORIES -->
+  <main class="page" id="page-cats">
+    <div class="section-title"><span>Categories</span></div>
+    <div class="split-cats">
+      <div class="cat-list" id="catSidebar"></div>
+      <div class="grid" id="catProducts"></div>
+    </div>
+  </main>
+
+  <!-- SEARCH + PHOTO SEARCH -->
+  <main class="page" id="page-search">
+    <div class="panel">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Search Products</label>
+        <input id="searchInput" placeholder="Kurti, Shirt, Shoes, Snacks..." oninput="renderSearch()" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Visual Photo Search (Gallery)</label>
+        <input type="file" accept="image/*" onchange="handlePhotoSearch(event)" />
+      </div>
+    </div>
+    <div class="grid" id="searchGrid"></div>
+  </main>
+
+  <!-- PRODUCT DETAIL -->
+  <main class="page" id="page-pdp">
+    <button class="btn btn-ghost" style="margin-bottom:10px;" onclick="go('home')">← Back</button>
+    <div id="pdpContent"></div>
+    <div class="section-title"><span>Similar Products</span></div>
+    <div class="grid" id="similarGrid"></div>
+  </main>
+
+  <!-- CART & COD CHECKOUT -->
+  <main class="page" id="page-cart">
+    <div class="section-title"><span>Shopping Bag & COD Checkout</span></div>
+    <div class="panel" id="cartItems"></div>
+
+    <div class="panel">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Coupon Code</label>
+        <div style="display:flex;gap:8px;">
+          <input id="couponInput" placeholder="M4U20" style="flex:1;" />
+          <button class="btn btn-dark" onclick="applyCoupon()">Apply</button>
+        </div>
+      </div>
+      <div id="priceSummary" class="meta"></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title" style="margin-top:0;"><span>Cash on Delivery (COD) Details</span></div>
+      <div class="field"><label>Full Name</label><input id="codName" placeholder="Customer name" /></div>
+      <div class="field"><label>Mobile Number</label><input id="codPhone" placeholder="10-digit mobile" /></div>
+      <div class="field"><label>Pincode</label><input id="codPin" placeholder="Postal code" /></div>
+      <div class="field"><label>Full Address</label><input id="codAddr" placeholder="House, street, landmark, city" /></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="placeCODOrder()">Place COD Order</button>
+    </div>
+  </main>
+
+  <!-- TRACK ORDER -->
+  <main class="page" id="page-track">
+    <div class="section-title"><span>Track Order</span></div>
+    <div class="panel">
+      <div style="display:flex;gap:8px;">
+        <input id="trackInput" placeholder="Enter Order ID (e.g. M4U-1024)" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;" />
+        <button class="btn btn-dark" onclick="renderTrack()">Track</button>
+      </div>
+    </div>
+    <div id="trackResult"></div>
+  </main>
+
+  <!-- PROFILE -->
+  <main class="page" id="page-profile">
+    <div class="hero" style="margin-bottom:10px;">
+      <h1 style="font-size:18px;">M4U Member</h1>
+      <p style="margin:0;">COD Orders • Wishlist • App Updates</p>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Language</label>
+        <select id="langSelect" onchange="setLang(this.value)">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="hinglish">Hinglish</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="openModal('countryModal')">Country / Currency</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="openModal('couponModal')">Coupon Mailbox</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title" style="margin-top:0;">
+        <span>M4U App & Updates</span>
+        <span class="off" id="appVerBadge">v1.0.0</span>
+      </div>
+      <p class="meta" id="appUpdateNote">Checking app-version.json...</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openModal('updateModal')">Check Update</button>
+        <a class="btn btn-ghost" id="apkpureLink" href="https://apkpure.com/" target="_blank" rel="noopener">APKPure</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title" style="margin-top:0;"><span>Wishlist</span></div>
+      <div class="grid" id="wishlistGrid"></div>
+    </div>
+  </main>
+
+  <nav class="bottom">
+    <button class="nav-btn active" data-nav="home" onclick="go('home')">🏠<span>Home</span></button>
+    <button class="nav-btn" data-nav="cats" onclick="go('cats')">🗂️<span>Cats</span></button>
+    <button class="nav-btn" data-nav="search" onclick="go('search')">🔎<span>Search</span></button>
+    <button class="nav-btn" data-nav="track" onclick="go('track')">📦<span>Track</span></button>
+    <button class="nav-btn" data-nav="profile" onclick="go('profile')">👤<span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- COUNTRY MODAL -->
+<div class="modal-backdrop" id="countryModal">
+  <div class="modal">
+    <h3 style="margin:0 0 8px;">Select Country & Currency</h3>
+    <div id="countryOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- COUPON MAILBOX MODAL -->
+<div class="modal-backdrop" id="couponModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">Coupon Mailbox</h3>
+      <button class="btn btn-ghost" onclick="closeModal('couponModal')">✕</button>
+    </div>
+    <div id="couponList"></div>
+  </div>
+</div>
+
+<!-- UPDATE POPUP MODAL -->
+<div class="modal-backdrop" id="updateModal">
+  <div class="modal">
+    <h3 style="margin:0 0 6px;">App Update Available</h3>
+    <p class="meta" id="updateModalBody"></p>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <a class="btn btn-primary" style="flex:1;" id="directApkBtn" href="#" download>Direct APK</a>
+      <button class="btn btn-ghost" onclick="closeModal('updateModal')">Later</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CURRENCIES = {
+  IN: { country: 'India', code: 'INR', symbol: '₹', rate: 1 },
+  US: { country: 'United States', code: 'USD', symbol: '$', rate: 0.012 },
+  AE: { country: 'UAE', code: 'AED', symbol: 'AED ', rate: 0.044 },
+  GB: { country: 'United Kingdom', code: 'GBP', symbol: '£', rate: 0.0095 }
+};
+
+const PRODUCTS = [
+  { id: 1, name: 'Printed Cotton Kurti', cat: 'Women', sub: 'Kurtis', price: 299, mrp: 799, emoji: '👗' },
+  { id: 2, name: 'Embroidered Festive Kurti', cat: 'Women', sub: 'Kurtis', price: 199, mrp: 699, emoji: '👘' },
+  { id: 3, name: 'Oversized Men T-Shirt', cat: 'Men', sub: 'T-shirts', price: 199, mrp: 599, emoji: '👕' },
+  { id: 4, name: 'Classic Polo T-Shirt', cat: 'Men', sub: 'T-shirts', price: 299, mrp: 699, emoji: '👔' },
+  { id: 5, name: 'Daily Running Shoes', cat: 'Shoes', sub: 'Sports shoes', price: 299, mrp: 999, emoji: '👟' },
+  { id: 6, name: 'Lightweight Slippers', cat: 'Shoes', sub: 'Slippers', price: 99, mrp: 299, emoji: '🩴' },
+  { id: 7, name: 'Masala Namkeen Combo', cat: 'Snacks & Grocery', sub: 'Namkeen', price: 99, mrp: 199, emoji: '🥨' },
+  { id: 8, name: 'Wireless Earbuds Case', cat: 'Electronics', sub: 'Earbuds', price: 299, mrp: 899, emoji: '🎧' }
+];
+
+const FALLBACK_COUPONS = [
+  { code: 'M4U20', type: 'percent', value: 20, minOrder: 199, active: true, channel: 'Telegram', note: '20% off above ₹199' },
+  { code: 'M4U10', type: 'percent', value: 10, minOrder: 99, active: true, channel: 'Mailbox', note: '10% off above ₹99' }
+];
+
+const state = {
+  country: localStorage.getItem('m4u_country') || '',
+  lang: localStorage.getItem('m4u_lang') || 'en',
+  cart: JSON.parse(localStorage.getItem('m4u_cart') || '[]'),
+  wish: JSON.parse(localStorage.getItem('m4u_wish') || '[]'),
+  coupon: JSON.parse(localStorage.getItem('m4u_coupon') || 'null'),
+  orders: JSON.parse(localStorage.getItem('m4u_orders') || '[{"id":"M4U-1024","status":"Shipped","total":299,"courier":"Delhivery","tracking":"DLV99812","name":"Demo Customer","pin":"841428"}]'),
+  coupons: FALLBACK_COUPONS,
+  appMeta: { latestVersion: '1.1.0', apkpureUrl: 'https://apkpure.com/', apkUrl: '#', releaseNotes: ['Faster UI & Coupons'] },
+  activeCat: 'Women',
+  selectedPdp: null
+};
+
+function fmt(inr) {
+  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
+  const val = (inr * c.rate).toFixed(c.code === 'INR' ? 0 : 2);
+  return `${c.symbol}${val}`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function save() {
+  localStorage.setItem('m4u_cart', JSON.stringify(state.cart));
+  localStorage.setItem('m4u_wish', JSON.stringify(state.wish));
+  localStorage.setItem('m4u_coupon', JSON.stringify(state.coupon));
+  localStorage.setItem('m4u_orders', JSON.stringify(state.orders));
+  document.getElementById('cartCount').textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+}
+
+function go(page) {
+  document.querySelectorAll('main.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === page));
+  if (page === 'cats') renderCats();
+  if (page === 'search') renderSearch();
+  if (page === 'cart') renderCart();
+  if (page === 'track') renderTrack();
+  if (page === 'profile') renderProfile();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function productCard(p) {
+  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const wished = state.wish.includes(p.id);
+  return `
+    <div class="card">
+      <div class="thumb" onclick="openPdp(${p.id})">${p.emoji}</div>
+      <div class="card-body">
+        <div class="title" onclick="openPdp(${p.id})">${p.name}</div>
+        <div class="meta">${p.cat} • ${p.sub}</div>
+        <div class="price-row">
+          <span class="price">${fmt(p.price)}</span>
+          <span class="mrp">${fmt(p.mrp)}</span>
+          <span class="off">${off}%</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary" style="flex:1;padding:7px;" onclick="addToCart(${p.id})">Add</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;" onclick="toggleWish(${p.id})">${wished ? '❤️' : '🤍'}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHome() {
+  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
+  document.getElementById('currencyTag').textContent = `${c.code} ${c.symbol}`;
+  const cats = ['All', ...new Set(PRODUCTS.map(p => p.cat))];
+  document.getElementById('homeChips').innerHTML = cats.map((cat, i) =>
+    `<button class="chip ${i === 0 ? 'active' : ''}" onclick="filterHome('${cat}', this)">${cat}</button>`
+  ).join('');
+  document.getElementById('homeGrid').innerHTML = PRODUCTS.map(productCard).join('');
+}
+
+function filterHome(cat, btn) {
+  document.querySelectorAll('#homeChips .chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const list = cat === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
+  document.getElementById('homeGrid').innerHTML = list.map(productCard).join('');
+}
+
+function renderCats() {
+  const cats = [...new Set(PRODUCTS.map(p => p.cat))];
+  document.getElementById('catSidebar').innerHTML = cats.map(c =>
+    `<button class="cat-item ${c === state.activeCat ? 'active' : ''}" onclick="state.activeCat='${c}';renderCats();">${c}</button>`
+  ).join('');
+  document.getElementById('catProducts').innerHTML = PRODUCTS.filter(p => p.cat === state.activeCat).map(productCard).join('');
+}
+
+function renderSearch() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const list = PRODUCTS.filter(p => (p.name + p.cat + p.sub).toLowerCase().includes(q));
+  document.getElementById('searchGrid').innerHTML = list.map(productCard).join('');
+}
+
+function handlePhotoSearch(e) {
+  if (!e.target.files.length) return;
+  toast('Photo matched: Kurtis & Shoes');
+  document.getElementById('searchGrid').innerHTML = PRODUCTS.filter(p => p.cat === 'Women' || p.cat === 'Shoes').map(productCard).join('');
+}
+
+function openPdp(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  state.selectedPdp = p;
+  document.getElementById('pdpContent').innerHTML = `
+    <div class="panel">
+      <div class="thumb" style="border-radius:12px;margin-bottom:10px;">${p.emoji}</div>
+      <div class="title" style="font-size:18px;">${p.name}</div>
+      <div class="meta">${p.cat} → ${p.sub} • Cash on Delivery Available</div>
+      <div class="price-row" style="margin:10px 0;">
+        <span class="price" style="font-size:20px;">${fmt(p.price)}</span>
+        <span class="mrp">${fmt(p.mrp)}</span>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="addToCart(${p.id});go('cart');">Add to Bag & COD Checkout</button>
+    </div>`;
+  const similar = PRODUCTS.filter(x => x.sub === p.sub && x.id !== p.id);
+  const fallback = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id);
+  const list = similar.length ? similar : fallback;
+  document.getElementById('similarGrid').innerHTML = list.map(productCard).join('');
+  go('pdp');
+}
+
+function addToCart(id) {
+  const found = state.cart.find(i => i.id === id);
+  if (found) found.qty += 1;
+  else state.cart.push({ id, qty: 1 });
+  save();
+  toast('Added to bag');
+}
+
+function toggleWish(id) {
+  const idx = state.wish.indexOf(id);
+  if (idx >= 0) state.wish.splice(idx, 1);
+  else state.wish.push(id);
+  save();
+  renderHome();
+  toast('Wishlist updated');
+}
+
+function applyCoupon() {
+  const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
+  const c = state.coupons.find(x => x.active && x.code === code);
+  if (!c) return toast('Invalid or inactive coupon');
+  state.coupon = c;
+  save();
+  renderCart();
+  toast(`Applied ${c.code}`);
+}
+
+function renderCart() {
+  if (!state.cart.length) {
+    document.getElementById('cartItems').innerHTML = '<div class="meta">Your bag is empty.</div>';
+    document.getElementById('priceSummary').innerHTML = '';
+    return;
+  }
+  let subtotal = 0;
+  document.getElementById('cartItems').innerHTML = state.cart.map(item => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    subtotal += p.price * item.qty;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">
+      <div><strong>${p.name}</strong><div class="meta">Qty: ${item.qty}</div></div>
+      <strong>${fmt(p.price * item.qty)}</strong>
+    </div>`;
+  }).join('');
+  let discount = 0;
+  if (state.coupon && subtotal >= (state.coupon.minOrder || 0)) {
+    discount = state.coupon.type === 'percent' ? Math.round(subtotal * state.coupon.value / 100) : state.coupon.value;
+  }
+  const total = Math.max(0, subtotal - discount);
+  document.getElementById('priceSummary').innerHTML = `
+    Subtotal: <strong>${fmt(subtotal)}</strong><br/>
+    Discount (${state.coupon ? state.coupon.code : 'None'}): <strong>-${fmt(discount)}</strong><br/>
+    COD Payable: <strong>${fmt(total)}</strong>`;
+}
+
+function placeCODOrder() {
+  if (!state.cart.length) return toast('Cart is empty');
+  const name = document.getElementById('codName').value.trim();
+  const phone = document.getElementById('codPhone').value.trim();
+  const pin = document.getElementById('codPin').value.trim();
+  const addr = document.getElementById('codAddr').value.trim();
+  if (!name || !phone || !pin || !addr) return toast('Fill all COD details');
+  const subtotal = state.cart.reduce((s, i) => s + PRODUCTS.find(p => p.id === i.id).price * i.qty, 0);
+  const id = 'M4U-' + Math.floor(1050 + Math.random() * 8900);
+  state.orders.unshift({ id, status: 'Order Placed', total: subtotal, courier: 'Assigned Soon', tracking: 'PENDING', name, pin });
+  state.cart = [];
+  state.coupon = null;
+  save();
+  document.getElementById('trackInput').value = id;
+  toast('COD Order Placed: ' + id);
+  go('track');
+}
+
+function renderTrack() {
+  const q = (document.getElementById('trackInput').value || '').trim().toUpperCase();
+  const order = state.orders.find(o => o.id === q) || state.orders[0];
+  if (!order) return;
+  const steps = ['Order Placed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'];
+  const idx = Math.max(0, steps.indexOf(order.status));
+  document.getElementById('trackResult').innerHTML = `
+    <div class="panel">
+      <strong>Order ${order.id}</strong> • <span class="off">${order.status}</span>
+      <div class="meta">Courier: ${order.courier} | Tracking: ${order.tracking} | COD: ${fmt(order.total)}</div>
+      <div class="timeline" style="margin-top:10px;">
+        ${steps.map((s, i) => `<div class="step"><span class="dot ${i <= idx ? 'done' : ''}"></span><span>${s}</span></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  localStorage.setItem('m4u_lang', lang);
+  toast('Language updated');
+}
+
+function renderProfile() {
+  document.getElementById('langSelect').value = state.lang;
+  document.getElementById('appVerBadge').textContent = 'v' + state.appMeta.latestVersion;
+  document.getElementById('appUpdateNote').textContent = (state.appMeta.releaseNotes || []).join(' • ');
+  document.getElementById('apkpureLink').href = state.appMeta.apkpureUrl || 'https://apkpure.com/';
+  document.getElementById('directApkBtn').href = state.appMeta.apkUrl || '#';
+  document.getElementById('updateModalBody').textContent = `Latest version ${state.appMeta.latestVersion} is ready. ` + (state.appMeta.releaseNotes || []).join(' ');
+  const wished = PRODUCTS.filter(p => state.wish.includes(p.id));
+  document.getElementById('wishlistGrid').innerHTML = wished.length ? wished.map(productCard).join('') : '<div class="meta">No saved items.</div>';
+}
+
+function initCountryModal() {
+  document.getElementById('countryOptions').innerHTML = Object.entries(CURRENCIES).map(([code, c]) =>
+    `<button class="btn btn-ghost" onclick="pickCountry('${code}')">${c.country} (${c.code} ${c.symbol})</button>`
+  ).join('');
+  if (!state.country) openModal('countryModal');
+}
+
+function pickCountry(code) {
+  state.country = code;
+  localStorage.setItem('m4u_country', code);
+  closeModal('countryModal');
+  renderHome();
+  renderCart();
+  renderTrack();
+}
+
+async function syncRemoteConfigs() {
+  try {
+    const cr = await fetch('./coupons.json', { cache: 'no-store' });
+    if (cr.ok) {
+      const cd = await cr.json();
+      if (Array.isArray(cd.coupons)) state.coupons = cd.coupons;
+    }
+  } catch (_) {}
+  document.getElementById('couponList').innerHTML = state.coupons.filter(c => c.active).map(c =>
+    `<div class="panel" style="margin-bottom:8px;">
+      <strong>${c.code}</strong> <span class="meta">(${c.channel || 'Promo'})</span>
+      <div class="meta">${c.note || ''}</div>
+      <button class="btn btn-dark" style="margin-top:6px;" onclick="document.getElementById('couponInput').value='${c.code}';closeModal('couponModal');go('cart');applyCoupon();">Copy & Apply</button>
+    </div>`
+  ).join('');
+
+  try {
+    const ar = await fetch('./app-version.json', { cache: 'no-store' });
+    if (ar.ok) state.appMeta = await ar.json();
+  } catch (_) {}
+  renderProfile();
+}
+
+save();
+renderHome();
+initCountryModal();
+syncRemoteConfigs();
+</script>
+</body>
+</html>
