@@ -74,6 +74,7 @@
       letter-spacing: -0.02em;
       color: var(--ink);
       white-space: nowrap;
+      cursor: pointer;
     }
     .brand span { color: var(--brand); }
     .search-pill {
@@ -138,6 +139,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-dark { background: var(--accent); color: #fff; }
@@ -190,9 +192,11 @@
       font-size: 44px;
       cursor: pointer;
       position: relative;
+      overflow: hidden;
     }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .title { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .title { font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; }
     .meta { font-size: 11px; color: var(--muted); }
     .price-row { display: flex; align-items: baseline; gap: 6px; margin-top: auto; }
     .price { font-size: 15px; font-weight: 900; }
@@ -297,9 +301,28 @@
       display: none;
     }
     .toast.show { display: block; }
+    .maint-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #fff;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .maint-overlay.show { display: flex; }
   </style>
 </head>
 <body>
+<div class="maint-overlay" id="maintOverlay">
+  <h2 style="margin:0 0 8px;">Store Under Maintenance</h2>
+  <p style="opacity:0.8;max-width:300px;font-size:14px;">We are updating products and prices. Back in a moment!</p>
+</div>
+
 <div class="shell" id="app">
   <div class="ticker">
     <span id="tickerText">Use code M4U20 for extra savings</span>
@@ -432,7 +455,7 @@
         <span>M4U App & Updates</span>
         <span class="off" id="appVerBadge">v1.0.0</span>
       </div>
-      <p class="meta" id="appUpdateNote">Checking app-version.json...</p>
+      <p class="meta" id="appUpdateNote">Checking live app version...</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="openModal('updateModal')">Check Update</button>
         <a class="btn btn-ghost" id="apkpureLink" href="https://apkpure.com/" target="_blank" rel="noopener">APKPure</a>
@@ -486,8 +509,43 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div id="adSlotContainer" style="display:none;"></div>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, set, get, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBnsl2KT1z_c6sRKIQZvbJHhDiXeHhpZ24",
+    authDomain: "vibenet-a7e01.firebaseapp.com",
+    databaseURL: "https://vibenet-a7e01-default-rtdb.firebaseio.com",
+    projectId: "vibenet-a7e01",
+    storageBucket: "vibenet-a7e01.firebasestorage.app",
+    messagingSenderId: "544408101054",
+    appId: "1:544408101054:web:56f8489312110459d17eef",
+    measurementId: "G-Y9HNTDZX8W"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const dbRef = getDatabase(app);
+
+  window.M4U_CLOUD = {
+    db: dbRef,
+    ref,
+    set,
+    get,
+    push,
+    update,
+    remove,
+    onValue
+  };
+  window.dispatchEvent(new Event("m4u-firebase-ready"));
+</script>
+
 
 <script>
+const CLOUD_PATH = 'm4u_store';
 const CURRENCIES = {
   IN: { country: 'India', code: 'INR', symbol: '₹', rate: 1 },
   US: { country: 'United States', code: 'USD', symbol: '$', rate: 0.012 },
@@ -495,15 +553,11 @@ const CURRENCIES = {
   GB: { country: 'United Kingdom', code: 'GBP', symbol: '£', rate: 0.0095 }
 };
 
-const PRODUCTS = [
-  { id: 1, name: 'Printed Cotton Kurti', cat: 'Women', sub: 'Kurtis', price: 299, mrp: 799, emoji: '👗' },
-  { id: 2, name: 'Embroidered Festive Kurti', cat: 'Women', sub: 'Kurtis', price: 199, mrp: 699, emoji: '👘' },
-  { id: 3, name: 'Oversized Men T-Shirt', cat: 'Men', sub: 'T-shirts', price: 199, mrp: 599, emoji: '👕' },
-  { id: 4, name: 'Classic Polo T-Shirt', cat: 'Men', sub: 'T-shirts', price: 299, mrp: 699, emoji: '👔' },
-  { id: 5, name: 'Daily Running Shoes', cat: 'Shoes', sub: 'Sports shoes', price: 299, mrp: 999, emoji: '👟' },
-  { id: 6, name: 'Lightweight Slippers', cat: 'Shoes', sub: 'Slippers', price: 99, mrp: 299, emoji: '🩴' },
-  { id: 7, name: 'Masala Namkeen Combo', cat: 'Snacks & Grocery', sub: 'Namkeen', price: 99, mrp: 199, emoji: '🥨' },
-  { id: 8, name: 'Wireless Earbuds Case', cat: 'Electronics', sub: 'Earbuds', price: 299, mrp: 899, emoji: '🎧' }
+const FALLBACK_PRODUCTS = [
+  { id: 1, name: 'Printed Cotton Kurti', cat: 'Women', sub: 'Kurtis', cost: 140, price: 299, mrp: 799, emoji: '👗', img: '' },
+  { id: 2, name: 'Oversized Men T-Shirt', cat: 'Men', sub: 'T-shirts', cost: 110, price: 199, mrp: 599, emoji: '👕', img: '' },
+  { id: 3, name: 'Daily Running Shoes', cat: 'Shoes', sub: 'Sports shoes', cost: 160, price: 299, mrp: 999, emoji: '👟', img: '' },
+  { id: 4, name: 'Wireless Earbuds Case', cat: 'Electronics', sub: 'Earbuds', cost: 150, price: 299, mrp: 899, emoji: '🎧', img: '' }
 ];
 
 const FALLBACK_COUPONS = [
@@ -512,21 +566,29 @@ const FALLBACK_COUPONS = [
 ];
 
 const state = {
-  country: localStorage.getItem('m4u_country') || '',
+  country: localStorage.getItem('m4u_country') || 'IN',
   lang: localStorage.getItem('m4u_lang') || 'en',
   cart: JSON.parse(localStorage.getItem('m4u_cart') || '[]'),
   wish: JSON.parse(localStorage.getItem('m4u_wish') || '[]'),
   coupon: JSON.parse(localStorage.getItem('m4u_coupon') || 'null'),
   orders: JSON.parse(localStorage.getItem('m4u_orders') || '[{"id":"M4U-1024","status":"Shipped","total":299,"courier":"Delhivery","tracking":"DLV99812","name":"Demo Customer","pin":"841428"}]'),
+  products: FALLBACK_PRODUCTS,
   coupons: FALLBACK_COUPONS,
-  appMeta: { latestVersion: '1.1.0', apkpureUrl: 'https://apkpure.com/', apkUrl: '#', releaseNotes: ['Faster UI & Coupons'] },
+  pincodes: ['841428', '110001', '400001'],
+  fraud: ['9999900000'],
+  maintenance: false,
+  bannerText: 'Use code M4U20 for extra savings',
+  adScript: '',
+  appMeta: { latestVersion: '1.2.0', apkpureUrl: 'https://apkpure.com/', apkUrl: '#', releaseNotes: ['Faster UI & Live Sync'] },
   activeCat: 'Women',
   selectedPdp: null
 };
 
+let adScriptInjected = '';
+
 function fmt(inr) {
   const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
-  const val = (inr * c.rate).toFixed(c.code === 'INR' ? 0 : 2);
+  const val = (Number(inr || 0) * c.rate).toFixed(c.code === 'INR' ? 0 : 2);
   return `${c.symbol}${val}`;
 }
 
@@ -559,196 +621,281 @@ function go(page) {
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+function thumbHtml(p) {
+  if (p.img) return `<img src="${p.img}" alt="${p.name}" />`;
+  return p.emoji || '🛍️';
+}
+
 function productCard(p) {
-  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const price = Number(p.price || 99);
+  const mrp = Number(p.mrp || Math.round(price * 2.4));
+  const off = Math.max(5, Math.round(((mrp - price) / mrp) * 100));
   const wished = state.wish.includes(p.id);
   return `
     <div class="card">
-      <div class="thumb" onclick="openPdp(${p.id})">${p.emoji}</div>
+      <div class="thumb" onclick="openPdp(${p.id})">${thumbHtml(p)}</div>
       <div class="card-body">
         <div class="title" onclick="openPdp(${p.id})">${p.name}</div>
-        <div class="meta">${p.cat} • ${p.sub}</div>
+        <div class="meta">${p.cat || 'General'} • ${p.sub || 'Item'}</div>
         <div class="price-row">
-          <span class="price">${fmt(p.price)}</span>
-          <span class="mrp">${fmt(p.mrp)}</span>
+          <span class="price">${fmt(price)}</span>
+          <span class="mrp">${fmt(mrp)}</span>
           <span class="off">${off}%</span>
         </div>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-primary" style="flex:1;padding:7px;" onclick="addToCart(${p.id})">Add</button>
-          <button class="btn btn-ghost" style="padding:7px 10px;" onclick="toggleWish(${p.id})">${wished ? '❤️' : '🤍'}</button>
+          <button class="btn btn-primary" style="flex:1;padding:7px 8px;font-size:11px;" onclick="addToCart(${p.id})">Add</button>
+          <button class="btn btn-ghost" style="padding:7px 8px;font-size:11px;" onclick="toggleWish(${p.id})">${wished ? '♥' : '♡'}</button>
         </div>
       </div>
     </div>`;
 }
 
-function renderHome() {
-  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
-  document.getElementById('currencyTag').textContent = `${c.code} ${c.symbol}`;
-  const cats = ['All', ...new Set(PRODUCTS.map(p => p.cat))];
-  document.getElementById('homeChips').innerHTML = cats.map((cat, i) =>
-    `<button class="chip ${i === 0 ? 'active' : ''}" onclick="filterHome('${cat}', this)">${cat}</button>`
-  ).join('');
-  document.getElementById('homeGrid').innerHTML = PRODUCTS.map(productCard).join('');
+function getCategories() {
+  const cats = [...new Set(state.products.map(p => p.cat || 'General'))];
+  return cats.length ? cats : ['Women', 'Men', 'Shoes', 'Electronics'];
 }
 
-function filterHome(cat, btn) {
-  document.querySelectorAll('#homeChips .chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const list = cat === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
-  document.getElementById('homeGrid').innerHTML = list.map(productCard).join('');
+function renderHome() {
+  const cats = getCategories();
+  if (!cats.includes(state.activeCat)) state.activeCat = cats[0];
+  document.getElementById('tickerText').textContent = state.bannerText || 'Use code M4U20 for extra savings';
+  document.getElementById('maintOverlay').classList.toggle('show', Boolean(state.maintenance));
+  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
+  document.getElementById('currencyTag').textContent = `${c.code} ${c.symbol}`;
+
+  document.getElementById('homeChips').innerHTML =
+    `<button class="chip ${state.activeCat === 'ALL' ? 'active' : ''}" onclick="filterHome('ALL')">All</button>` +
+    cats.map(cat => `<button class="chip ${state.activeCat === cat ? 'active' : ''}" onclick="filterHome('${cat}')">${cat}</button>`).join('');
+
+  const list = state.activeCat === 'ALL'
+    ? state.products
+    : state.products.filter(p => (p.cat || 'General') === state.activeCat);
+  document.getElementById('homeGrid').innerHTML = (list.length ? list : state.products).map(productCard).join('');
+}
+
+function filterHome(cat) {
+  state.activeCat = cat;
+  renderHome();
 }
 
 function renderCats() {
-  const cats = [...new Set(PRODUCTS.map(p => p.cat))];
-  document.getElementById('catSidebar').innerHTML = cats.map(c =>
-    `<button class="cat-item ${c === state.activeCat ? 'active' : ''}" onclick="state.activeCat='${c}';renderCats();">${c}</button>`
+  const cats = getCategories();
+  if (!cats.includes(state.activeCat)) state.activeCat = cats[0];
+  document.getElementById('catSidebar').innerHTML = cats.map(cat =>
+    `<button class="cat-item ${state.activeCat === cat ? 'active' : ''}" onclick="selectCat('${cat}')">${cat}</button>`
   ).join('');
-  document.getElementById('catProducts').innerHTML = PRODUCTS.filter(p => p.cat === state.activeCat).map(productCard).join('');
+  const list = state.products.filter(p => (p.cat || 'General') === state.activeCat);
+  document.getElementById('catProducts').innerHTML = list.map(productCard).join('');
 }
 
-function renderSearch() {
-  const q = (document.getElementById('searchInput').value || '').toLowerCase();
-  const list = PRODUCTS.filter(p => (p.name + p.cat + p.sub).toLowerCase().includes(q));
-  document.getElementById('searchGrid').innerHTML = list.map(productCard).join('');
-}
-
-function handlePhotoSearch(e) {
-  if (!e.target.files.length) return;
-  toast('Photo matched: Kurtis & Shoes');
-  document.getElementById('searchGrid').innerHTML = PRODUCTS.filter(p => p.cat === 'Women' || p.cat === 'Shoes').map(productCard).join('');
+function selectCat(cat) {
+  state.activeCat = cat;
+  renderCats();
 }
 
 function openPdp(id) {
-  const p = PRODUCTS.find(x => x.id === id);
+  const p = state.products.find(item => String(item.id) === String(id));
   if (!p) return;
   state.selectedPdp = p;
   document.getElementById('pdpContent').innerHTML = `
     <div class="panel">
-      <div class="thumb" style="border-radius:12px;margin-bottom:10px;">${p.emoji}</div>
-      <div class="title" style="font-size:18px;">${p.name}</div>
-      <div class="meta">${p.cat} → ${p.sub} • Cash on Delivery Available</div>
-      <div class="price-row" style="margin:10px 0;">
+      <div class="thumb" style="border-radius:12px;margin-bottom:10px;">${thumbHtml(p)}</div>
+      <h2 style="margin:0 0 6px;font-size:18px;">${p.name}</h2>
+      <div class="meta" style="margin-bottom:8px;">${p.cat} • ${p.sub} • Stock: ${p.stock ?? 10}</div>
+      <div class="price-row" style="margin-bottom:12px;">
         <span class="price" style="font-size:20px;">${fmt(p.price)}</span>
-        <span class="mrp">${fmt(p.mrp)}</span>
+        <span class="mrp">${fmt(p.mrp || Math.round(p.price * 2.4))}</span>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="addToCart(${p.id});go('cart');">Add to Bag & COD Checkout</button>
+      <button class="btn btn-primary" style="width:100%;" onclick="addToCart(${p.id})">Add to Bag (COD)</button>
     </div>`;
-  const similar = PRODUCTS.filter(x => x.sub === p.sub && x.id !== p.id);
-  const fallback = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id);
-  const list = similar.length ? similar : fallback;
-  document.getElementById('similarGrid').innerHTML = list.map(productCard).join('');
+  const similar = state.products.filter(item => item.id !== p.id && item.sub === p.sub);
+  const fallbackSim = state.products.filter(item => item.id !== p.id).slice(0, 4);
+  document.getElementById('similarGrid').innerHTML = (similar.length ? similar : fallbackSim).map(productCard).join('');
   go('pdp');
 }
 
 function addToCart(id) {
-  const found = state.cart.find(i => i.id === id);
+  const p = state.products.find(item => String(item.id) === String(id));
+  if (!p) return;
+  const found = state.cart.find(i => String(i.id) === String(id));
   if (found) found.qty += 1;
-  else state.cart.push({ id, qty: 1 });
+  else state.cart.push({ id: p.id, name: p.name, price: Number(p.price), cost: Number(p.cost || 0), qty: 1 });
   save();
   toast('Added to bag');
 }
 
 function toggleWish(id) {
-  const idx = state.wish.indexOf(id);
-  if (idx >= 0) state.wish.splice(idx, 1);
+  if (state.wish.includes(id)) state.wish = state.wish.filter(x => x !== id);
   else state.wish.push(id);
   save();
   renderHome();
-  toast('Wishlist updated');
+}
+
+function renderSearch() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const list = !q ? state.products : state.products.filter(p =>
+    `${p.name} ${p.cat} ${p.sub}`.toLowerCase().includes(q)
+  );
+  document.getElementById('searchGrid').innerHTML = list.map(productCard).join('');
+}
+
+function handlePhotoSearch() {
+  toast('Showing visually matched picks');
+  document.getElementById('searchGrid').innerHTML = state.products.slice(0, 4).map(productCard).join('');
+}
+
+function renderCart() {
+  const box = document.getElementById('cartItems');
+  if (!state.cart.length) {
+    box.innerHTML = '<div class="meta">Your bag is empty.</div>';
+    document.getElementById('priceSummary').textContent = '';
+    return;
+  }
+  box.innerHTML = state.cart.map((item, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">
+      <div><strong>${item.name}</strong><div class="meta">${fmt(item.price)} × ${item.qty}</div></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" onclick="changeQty(${idx},-1)">-</button>
+        <button class="btn btn-ghost" onclick="changeQty(${idx},1)">+</button>
+      </div>
+    </div>`).join('');
+
+  const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  let discount = 0;
+  const activeCoupons = (state.coupons || []).filter(c => c.active !== false);
+  if (state.coupon) {
+    const match = activeCoupons.find(c => c.code === state.coupon.code);
+    if (match && subtotal >= Number(match.minOrder || 0)) {
+      discount = match.type === 'flat' ? Number(match.value) : Math.round((subtotal * Number(match.value)) / 100);
+    }
+  }
+  const total = Math.max(0, subtotal - discount);
+  document.getElementById('priceSummary').innerHTML =
+    `Subtotal: <strong>${fmt(subtotal)}</strong> • Discount: <strong>-${fmt(discount)}</strong> • Payable COD: <strong>${fmt(total)}</strong>`;
+}
+
+function changeQty(idx, delta) {
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+  save();
+  renderCart();
 }
 
 function applyCoupon() {
   const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
-  const c = state.coupons.find(x => x.active && x.code === code);
-  if (!c) return toast('Invalid or inactive coupon');
-  state.coupon = c;
+  const match = (state.coupons || []).find(c => c.active !== false && c.code.toUpperCase() === code);
+  if (!match) return toast('Invalid or inactive coupon');
+  state.coupon = match;
   save();
   renderCart();
-  toast(`Applied ${c.code}`);
-}
-
-function renderCart() {
-  if (!state.cart.length) {
-    document.getElementById('cartItems').innerHTML = '<div class="meta">Your bag is empty.</div>';
-    document.getElementById('priceSummary').innerHTML = '';
-    return;
-  }
-  let subtotal = 0;
-  document.getElementById('cartItems').innerHTML = state.cart.map(item => {
-    const p = PRODUCTS.find(x => x.id === item.id);
-    subtotal += p.price * item.qty;
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">
-      <div><strong>${p.name}</strong><div class="meta">Qty: ${item.qty}</div></div>
-      <strong>${fmt(p.price * item.qty)}</strong>
-    </div>`;
-  }).join('');
-  let discount = 0;
-  if (state.coupon && subtotal >= (state.coupon.minOrder || 0)) {
-    discount = state.coupon.type === 'percent' ? Math.round(subtotal * state.coupon.value / 100) : state.coupon.value;
-  }
-  const total = Math.max(0, subtotal - discount);
-  document.getElementById('priceSummary').innerHTML = `
-    Subtotal: <strong>${fmt(subtotal)}</strong><br/>
-    Discount (${state.coupon ? state.coupon.code : 'None'}): <strong>-${fmt(discount)}</strong><br/>
-    COD Payable: <strong>${fmt(total)}</strong>`;
+  toast(`Applied ${match.code}`);
 }
 
 function placeCODOrder() {
-  if (!state.cart.length) return toast('Cart is empty');
+  if (!state.cart.length) return toast('Bag is empty');
   const name = document.getElementById('codName').value.trim();
   const phone = document.getElementById('codPhone').value.trim();
   const pin = document.getElementById('codPin').value.trim();
   const addr = document.getElementById('codAddr').value.trim();
   if (!name || !phone || !pin || !addr) return toast('Fill all COD details');
-  const subtotal = state.cart.reduce((s, i) => s + PRODUCTS.find(p => p.id === i.id).price * i.qty, 0);
-  const id = 'M4U-' + Math.floor(1050 + Math.random() * 8900);
-  state.orders.unshift({ id, status: 'Order Placed', total: subtotal, courier: 'Assigned Soon', tracking: 'PENDING', name, pin });
+
+  if (state.fraud.includes(phone) || state.fraud.includes(pin)) {
+    return toast('COD blocked for this number/pincode');
+  }
+  if (state.pincodes.length && !state.pincodes.includes(pin)) {
+    return toast('COD not serviceable on pincode ' + pin);
+  }
+
+  const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const cost = state.cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
+  const orderId = 'M4U-' + Math.floor(1000 + Math.random() * 9000);
+  const orderObj = {
+    id: orderId,
+    name,
+    phone,
+    pin,
+    addr,
+    amount: subtotal,
+    total: subtotal,
+    cost,
+    status: 'Order Placed',
+    courier: 'Assigned Soon',
+    tracking: 'PENDING'
+  };
+
+  state.orders.unshift(orderObj);
   state.cart = [];
-  state.coupon = null;
   save();
-  document.getElementById('trackInput').value = id;
-  toast('COD Order Placed: ' + id);
+
+  if (window.M4U_CLOUD) {
+    const { db: rtdb, ref, get, set } = window.M4U_CLOUD;
+    const ordersRef = ref(rtdb, `${CLOUD_PATH}/orders`);
+    get(ordersRef).then((snap) => {
+      const existing = snap.val();
+      const list = Array.isArray(existing) ? existing : Object.values(existing || {});
+      list.unshift(orderObj);
+      return set(ordersRef, list);
+    }).catch(() => {});
+  }
+
+  document.getElementById('trackInput').value = orderId;
+  toast('COD Order Placed: ' + orderId);
   go('track');
 }
 
 function renderTrack() {
   const q = (document.getElementById('trackInput').value || '').trim().toUpperCase();
-  const order = state.orders.find(o => o.id === q) || state.orders[0];
-  if (!order) return;
+  const order = q ? state.orders.find(o => String(o.id).toUpperCase() === q) : state.orders[0];
+  const box = document.getElementById('trackResult');
+  if (!order) {
+    box.innerHTML = '<div class="panel meta">No order found.</div>';
+    return;
+  }
   const steps = ['Order Placed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'];
-  const idx = Math.max(0, steps.indexOf(order.status));
-  document.getElementById('trackResult').innerHTML = `
+  const currentIdx = Math.max(0, steps.indexOf(order.status));
+  box.innerHTML = `
     <div class="panel">
-      <strong>Order ${order.id}</strong> • <span class="off">${order.status}</span>
-      <div class="meta">Courier: ${order.courier} | Tracking: ${order.tracking} | COD: ${fmt(order.total)}</div>
-      <div class="timeline" style="margin-top:10px;">
-        ${steps.map((s, i) => `<div class="step"><span class="dot ${i <= idx ? 'done' : ''}"></span><span>${s}</span></div>`).join('')}
+      <strong>Order ${order.id}</strong> — <span style="color:var(--ok);font-weight:800;">${order.status}</span>
+      <div class="meta" style="margin:4px 0 10px;">Courier: ${order.courier || '-'} • Tracking: ${order.tracking || '-'}</div>
+      <div class="timeline">
+        ${steps.map((s, idx) => `<div class="step"><span class="dot ${idx <= currentIdx ? 'done' : ''}"></span><span>${s}</span></div>`).join('')}
       </div>
     </div>`;
 }
 
-function setLang(lang) {
-  state.lang = lang;
-  localStorage.setItem('m4u_lang', lang);
+function renderProfile() {
+  document.getElementById('langSelect').value = state.lang;
+  const meta = state.appMeta || {};
+  document.getElementById('appVerBadge').textContent = 'v' + (meta.latestVersion || '1.2.0');
+  document.getElementById('appUpdateNote').textContent = (meta.releaseNotes && meta.releaseNotes.join(', ')) || 'Live app config synced';
+  document.getElementById('apkpureLink').href = meta.apkpureUrl || 'https://apkpure.com/';
+  document.getElementById('updateModalBody').textContent = `Latest version v${meta.latestVersion || '1.2.0'}. Tap Direct APK or APKPure.`;
+  document.getElementById('directApkBtn').href = meta.apkUrl || '#';
+
+  const wished = state.products.filter(p => state.wish.includes(p.id));
+  document.getElementById('wishlistGrid').innerHTML = wished.length ? wished.map(productCard).join('') : '<div class="meta">No wishlist items yet.</div>';
+}
+
+function setLang(l) {
+  state.lang = l;
+  localStorage.setItem('m4u_lang', l);
   toast('Language updated');
 }
 
-function renderProfile() {
-  document.getElementById('langSelect').value = state.lang;
-  document.getElementById('appVerBadge').textContent = 'v' + state.appMeta.latestVersion;
-  document.getElementById('appUpdateNote').textContent = (state.appMeta.releaseNotes || []).join(' • ');
-  document.getElementById('apkpureLink').href = state.appMeta.apkpureUrl || 'https://apkpure.com/';
-  document.getElementById('directApkBtn').href = state.appMeta.apkUrl || '#';
-  document.getElementById('updateModalBody').textContent = `Latest version ${state.appMeta.latestVersion} is ready. ` + (state.appMeta.releaseNotes || []).join(' ');
-  const wished = PRODUCTS.filter(p => state.wish.includes(p.id));
-  document.getElementById('wishlistGrid').innerHTML = wished.length ? wished.map(productCard).join('') : '<div class="meta">No saved items.</div>';
-}
-
-function initCountryModal() {
-  document.getElementById('countryOptions').innerHTML = Object.entries(CURRENCIES).map(([code, c]) =>
-    `<button class="btn btn-ghost" onclick="pickCountry('${code}')">${c.country} (${c.code} ${c.symbol})</button>`
+function initModals() {
+  document.getElementById('countryOptions').innerHTML = Object.entries(CURRENCIES).map(([code, info]) =>
+    `<button class="btn btn-ghost" onclick="pickCountry('${code}')">${info.country} (${info.code} ${info.symbol})</button>`
   ).join('');
-  if (!state.country) openModal('countryModal');
+
+  const coupons = (state.coupons || []).filter(c => c.active !== false);
+  document.getElementById('couponList').innerHTML = coupons.map(c => `
+    <div class="panel" style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${c.code}</strong>
+        <button class="btn btn-primary" onclick="useCoupon('${c.code}')">Use</button>
+      </div>
+      <div class="meta">${c.channel || 'Promo'} • ${c.note || ''}</div>
+    </div>`).join('');
 }
 
 function pickCountry(code) {
@@ -756,37 +903,65 @@ function pickCountry(code) {
   localStorage.setItem('m4u_country', code);
   closeModal('countryModal');
   renderHome();
-  renderCart();
-  renderTrack();
+  toast('Currency updated');
 }
 
-async function syncRemoteConfigs() {
-  try {
-    const cr = await fetch('./coupons.json', { cache: 'no-store' });
-    if (cr.ok) {
-      const cd = await cr.json();
-      if (Array.isArray(cd.coupons)) state.coupons = cd.coupons;
-    }
-  } catch (_) {}
-  document.getElementById('couponList').innerHTML = state.coupons.filter(c => c.active).map(c =>
-    `<div class="panel" style="margin-bottom:8px;">
-      <strong>${c.code}</strong> <span class="meta">(${c.channel || 'Promo'})</span>
-      <div class="meta">${c.note || ''}</div>
-      <button class="btn btn-dark" style="margin-top:6px;" onclick="document.getElementById('couponInput').value='${c.code}';closeModal('couponModal');go('cart');applyCoupon();">Copy & Apply</button>
-    </div>`
-  ).join('');
-
-  try {
-    const ar = await fetch('./app-version.json', { cache: 'no-store' });
-    if (ar.ok) state.appMeta = await ar.json();
-  } catch (_) {}
-  renderProfile();
+function useCoupon(code) {
+  document.getElementById('couponInput').value = code;
+  closeModal('couponModal');
+  go('cart');
+  applyCoupon();
 }
 
+function applyAdScript() {
+  if (!state.adScript || state.adScript === adScriptInjected) return;
+  adScriptInjected = state.adScript;
+  const host = document.getElementById('adSlotContainer');
+  host.innerHTML = state.adScript;
+  host.querySelectorAll('script').forEach(oldScript => {
+    const s = document.createElement('script');
+    if (oldScript.src) s.src = oldScript.src;
+    else s.textContent = oldScript.textContent;
+    document.body.appendChild(s);
+  });
+}
+
+function attachRealtimeStore() {
+  if (!window.M4U_CLOUD) return;
+  const { db: rtdb, ref, onValue } = window.M4U_CLOUD;
+  onValue(ref(rtdb, CLOUD_PATH), (snap) => {
+    const cloud = snap.val();
+    if (!cloud) return;
+    const prods = Array.isArray(cloud.products) ? cloud.products : Object.values(cloud.products || {});
+    const coupons = Array.isArray(cloud.coupons) ? cloud.coupons : Object.values(cloud.coupons || {});
+    const orders = Array.isArray(cloud.orders) ? cloud.orders : Object.values(cloud.orders || {});
+    if (prods.length) state.products = prods;
+    if (coupons.length) state.coupons = coupons;
+    if (orders.length) state.orders = orders;
+    if (Array.isArray(cloud.pincodes)) state.pincodes = cloud.pincodes;
+    if (Array.isArray(cloud.fraud)) state.fraud = cloud.fraud;
+    state.maintenance = Boolean(cloud.maintenance);
+    if (cloud.bannerText) state.bannerText = cloud.bannerText;
+    if (cloud.adScript) state.adScript = cloud.adScript;
+    if (cloud.appMeta) state.appMeta = cloud.appMeta;
+    if (cloud.seo && cloud.seo.title) document.title = cloud.seo.title;
+
+    save();
+    initModals();
+    renderHome();
+    renderCats();
+    renderSearch();
+    renderTrack();
+    renderProfile();
+    applyAdScript();
+  });
+}
+
+window.addEventListener('m4u-firebase-ready', attachRealtimeStore);
 save();
+initModals();
 renderHome();
-initCountryModal();
-syncRemoteConfigs();
+if (window.M4U_CLOUD) attachRealtimeStore();
 </script>
 </body>
 </html>
