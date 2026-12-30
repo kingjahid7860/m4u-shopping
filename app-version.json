@@ -1,0 +1,14 @@
+{
+  "appName": "M4U Shopping",
+  "latestVersion": "1.1.0",
+  "minSupportedVersion": "1.0.0",
+  "forceUpdate": false,
+  "apkpureUrl": "https://apkpure.com/",
+  "apkUrl": "https://github.com/kingjahid7860/m4u-shopping/releases/latest/download/m4u-shopping.apk",
+  "releaseNotes": [
+    "Faster mobile shopping experience",
+    "New Coupon Mailbox & Country Currency switcher",
+    "Improved Order Tracking and COD checkout"
+  ],
+  "updatedAt": "2026-12-30"
+}
