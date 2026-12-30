@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-30",
+  "source": "M4U Admin / Telegram Mailbox",
+  "coupons": [
+    {
+      "code": "M4U20",
+      "type": "percent",
+      "value": 20,
+      "minOrder": 199,
+      "active": true,
+      "channel": "Telegram",
+      "note": "20% off on orders above ₹199"
+    },
+    {
+      "code": "M4U10",
+      "type": "percent",
+      "value": 10,
+      "minOrder": 99,
+      "active": true,
+      "channel": "Mailbox",
+      "note": "10% off on orders above ₹99"
+    },
+    {
+      "code": "WELCOME15",
+      "type": "flat",
+      "value": 30,
+      "minOrder": 299,
+      "active": true,
+      "channel": "Telegram",
+      "note": "Flat ₹30 off on ₹299+"
+    }
+  ]
+}
