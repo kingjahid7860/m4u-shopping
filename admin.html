@@ -88,23 +88,23 @@
         </div>
         <div class="grid-2">
           <div>
-            <div class="field"><label>Product Name</label><input id="pName" placeholder="Cotton Kurti" /></div>
+            <div class="field"><label>Product Name</label><input id="pName" placeholder="Winter Outfit Combo" /></div>
             <div class="grid-2">
               <div class="field"><label>Category</label><input id="pCat" value="Women" /></div>
-              <div class="field"><label>Sub-Category</label><input id="pSub" value="Kurtis" /></div>
+              <div class="field"><label>Sub-Category</label><input id="pSub" value="Winter Wear" /></div>
             </div>
             <div class="grid-2">
               <div class="field"><label>Cost Price (₹)</label><input id="pCost" type="number" value="140" /></div>
               <div class="field"><label>Selling Price (₹)</label><input id="pPrice" type="number" value="299" /></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>MRP Price (₹)</label><input id="pMrp" type="number" value="799" /></div>
+              <div class="field"><label>MRP Price (₹)</label><input id="pMrp" type="number" value="5999" /></div>
               <div class="field"><label>Stock Qty</label><input id="pStock" type="number" value="25" /></div>
             </div>
           </div>
           <div>
-            <div class="field"><label>Upload Photos</label><input type="file" id="pFiles" accept="image/*" multiple onchange="onGalleryPickMany(event)" /></div>
-            <div class="field"><label>Image URLs</label><textarea id="pUrls" rows="3"></textarea><button class="btn btn-dark" style="margin-top:6px;" type="button" onclick="addUrlsToDraft()">Add URLs</button></div>
+            <div class="field"><label>Upload Photos (Auto-Compressed)</label><input type="file" id="pFiles" accept="image/*" multiple onchange="onGalleryPickMany(event)" /></div>
+            <div class="field"><label>Image URLs (Cloudinary / Direct .jpg/.png)</label><textarea id="pUrls" rows="3" placeholder="https://res.cloudinary.com/.../upload/f_auto,q_auto/114818.jpg"></textarea><button class="btn btn-dark" style="margin-top:6px;" type="button" onclick="addUrlsToDraft()">Add URLs</button></div>
             <div id="pImgInfo" style="font-size:12px;color:var(--muted);margin-bottom:6px;">0 photos attached</div>
             <div class="gallery-strip" id="draftGallery"></div>
             <button class="btn btn-primary" onclick="saveProduct()">Save Product & Push Live</button>
@@ -209,11 +209,19 @@
 
   <script>
     const DB_KEY='m4u_admin_v1', CLOUD_PATH='m4u_store';
-    const defaultDb={maintenance:false,bannerText:'Festive COD Sale',adScript:'',seo:{gsc:'',title:'M4U Shopping',desc:''},appMeta:{latestVersion:'1.2.0',forceUpdate:false,apkpureUrl:'https://apkpure.com/',apkUrl:'#',releaseNotes:['Update']},logs:['Ready'],orders:[{id:'M4U-1024',name:'Rahul',phone:'9876543210',amount:299,cost:140,status:'Shipped',courier:'Delhivery',tracking:'DLV99812'}],products:[{id:1,name:'Cotton Kurti',cat:'Women',sub:'Kurtis',cost:140,mrp:799,price:299,stock:18,images:[]}],fraud:['9999900000'],pincodes:['841428'],coupons:[{code:'M4U20',type:'percent',value:20,minOrder:199,active:true,channel:'Telegram',note:'20% off'}],editingCouponIdx:-1,editingProdId:null,draftImages:[],productsCleared:false};
+    const defaultDb={maintenance:false,bannerText:'Festive COD Sale',adScript:'',seo:{gsc:'',title:'M4U Shopping',desc:''},appMeta:{latestVersion:'1.2.0',forceUpdate:false,apkpureUrl:'https://apkpure.com/',apkUrl:'#',releaseNotes:['Update']},logs:['Ready'],orders:[{id:'M4U-1024',name:'Rahul',phone:'9876543210',amount:299,cost:140,status:'Shipped',courier:'Delhivery',tracking:'DLV99812'}],products:[{id:1,name:'Winter Outfit Combo',cat:'Women',sub:'Winter Wear',cost:140,mrp:5999,price:299,stock:25,images:[]}],fraud:['9999900000'],pincodes:['841428'],coupons:[{code:'M4U20',type:'percent',value:20,minOrder:199,active:true,channel:'Telegram',note:'20% off'}],editingCouponIdx:-1,editingProdId:null,draftImages:[],productsCleared:false};
     let db=Object.assign({},defaultDb,JSON.parse(localStorage.getItem(DB_KEY)||'null')||{});
     let cloudReady=false, suppressEcho=false;
     const toArr=v=>!v?[]:Array.isArray(v)?v.filter(Boolean):typeof v==='object'?Object.values(v).filter(Boolean):[];
-    const norm=p=>{const imgs=Array.isArray(p.images)?p.images.filter(Boolean):[];const price=Number(p.price||99);return Object.assign({},p,{cost:Number(p.cost||0),mrp:Number(p.mrp||price*2.4),price,stock:Number(p.stock??1),images:imgs});};
+    const normalizeUrl=u=>{
+      const s=String(u||'').trim();
+      if(!s)return '';
+      if(s.startsWith('data:image/'))return s;
+      const withHttps=s.startsWith('http://')||s.startsWith('https://')?s:'https://'+s;
+      if(/res\.cloudinary\.com\/.+\/upload\/f_auto,q_auto\/[^/.?#]+$/i.test(withHttps))return withHttps+'.jpg';
+      return withHttps;
+    };
+    const norm=p=>{const imgs=Array.isArray(p.images)?p.images.map(normalizeUrl).filter(Boolean):[];const price=Number(p.price||299);return Object.assign({},p,{cost:Number(p.cost||0),mrp:Number(p.mrp||price*2.5),price,stock:Number(p.stock??1),images:imgs});};
     const toast=m=>{const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);};
     const log=m=>{db.logs.unshift(new Date().toLocaleTimeString()+' — '+m);db.logs=db.logs.slice(0,20);};
     function setBadge(t,ok=true){const e=document.getElementById('cloudBadge');e.textContent=t;e.className='pill '+(ok?'on':'off');}
@@ -222,13 +230,14 @@
     function saveDb(msg){localStorage.setItem(DB_KEY,JSON.stringify(db));renderAll();pushAllToCloud(msg);}
     function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));document.getElementById('tab-'+id).classList.add('active');document.getElementById('pageTitle').textContent=document.querySelector(`.nav-item[data-tab="${id}"]`).textContent;}
     function toggleMaintenance(){db.maintenance=!db.maintenance;log('Maintenance '+db.maintenance);saveDb('Maintenance updated');}
-    function renderDraftGallery(){const l=db.draftImages||[];document.getElementById('pImgInfo').textContent=l.length+' photo(s) attached';document.getElementById('draftGallery').innerHTML=l.map((s,i)=>`<div class="gallery-item"><img src="${s}"/><button onclick="removeDraftPhoto(${i})">✕</button></div>`).join('');}
+    function renderDraftGallery(){const l=db.draftImages||[];document.getElementById('pImgInfo').textContent=l.length+' photo(s) attached';document.getElementById('draftGallery').innerHTML=l.map((s,i)=>`<div class="gallery-item"><img src="${s}" onerror="this.style.opacity=0.2"/><button onclick="removeDraftPhoto(${i})">✕</button></div>`).join('');}
     function removeDraftPhoto(i){db.draftImages.splice(i,1);renderDraftGallery();}
-    function onGalleryPickMany(e){Array.from(e.target.files||[]).forEach(f=>{const r=new FileReader();r.onload=()=>{db.draftImages.push(r.result);renderDraftGallery();};r.readAsDataURL(f);});e.target.value='';}
-    function addUrlsToDraft(){const u=(document.getElementById('pUrls').value||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);if(!u.length)return;db.draftImages=db.draftImages.concat(u);document.getElementById('pUrls').value='';renderDraftGallery();}
-    function resetProductForm(){db.editingProdId=null;db.draftImages=[];document.getElementById('prodFormTitle').textContent='Add New Product';document.getElementById('pName').value='';renderDraftGallery();}
-    function editProduct(id){const p=toArr(db.products).map(norm).find(x=>String(x.id)===String(id));if(!p)return;db.editingProdId=p.id;db.draftImages=[...(p.images||[])];document.getElementById('pName').value=p.name;document.getElementById('pCat').value=p.cat;document.getElementById('pSub').value=p.sub;document.getElementById('pCost').value=p.cost;document.getElementById('pPrice').value=p.price;document.getElementById('pMrp').value=p.mrp;document.getElementById('pStock').value=p.stock;renderDraftGallery();showTab('products');}
-    function saveProduct(){const name=document.getElementById('pName').value.trim();if(!name)return toast('Enter name');const item={id:db.editingProdId||Date.now(),name,cat:document.getElementById('pCat').value.trim()||'General',sub:document.getElementById('pSub').value.trim()||'Item',cost:+document.getElementById('pCost').value||0,price:+document.getElementById('pPrice').value||99,mrp:+document.getElementById('pMrp').value||299,stock:+document.getElementById('pStock').value||1,images:[...(db.draftImages||[])]};db.products=toArr(db.products).map(norm);const i=db.products.findIndex(x=>String(x.id)===String(item.id));if(i>=0)db.products[i]=item;else{db.productsCleared=false;db.products.unshift(item);}log('Saved '+name);resetProductForm();saveDb('Product saved');}
+    function compressFileToDataUrl(file,maxW=720,quality=0.72){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const scale=Math.min(1,maxW/(im.width||maxW));const c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.width||maxW)*scale));c.height=Math.max(1,Math.round((im.height||maxW)*scale));const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',quality));};im.onerror=()=>res(r.result);im.src=r.result;};r.readAsDataURL(file);});}
+    async function onGalleryPickMany(e){const files=Array.from(e.target.files||[]);for(const f of files){const compressed=await compressFileToDataUrl(f);db.draftImages.push(compressed);renderDraftGallery();}e.target.value='';}
+    function addUrlsToDraft(){const u=(document.getElementById('pUrls').value||'').split(/[\n,]+/).map(normalizeUrl).filter(Boolean);if(!u.length)return;db.draftImages=db.draftImages.concat(u);document.getElementById('pUrls').value='';renderDraftGallery();toast('URLs added');}
+    function resetProductForm(){db.editingProdId=null;db.draftImages=[];document.getElementById('prodFormTitle').textContent='Add New Product';document.getElementById('pName').value='';document.getElementById('pUrls').value='';renderDraftGallery();}
+    function editProduct(id){const p=toArr(db.products).map(norm).find(x=>String(x.id)===String(id));if(!p)return;db.editingProdId=p.id;db.draftImages=[...(p.images||[])];document.getElementById('prodFormTitle').textContent='Edit Product';document.getElementById('pName').value=p.name;document.getElementById('pCat').value=p.cat;document.getElementById('pSub').value=p.sub;document.getElementById('pCost').value=p.cost;document.getElementById('pPrice').value=p.price;document.getElementById('pMrp').value=p.mrp;document.getElementById('pStock').value=p.stock;renderDraftGallery();showTab('products');}
+    function saveProduct(){const name=document.getElementById('pName').value.trim();if(!name)return toast('Enter name');const pendingUrls=(document.getElementById('pUrls').value||'').split(/[\n,]+/).map(normalizeUrl).filter(Boolean);if(pendingUrls.length){db.draftImages=(db.draftImages||[]).concat(pendingUrls);document.getElementById('pUrls').value='';}const item={id:db.editingProdId||Date.now(),name,cat:document.getElementById('pCat').value.trim()||'General',sub:document.getElementById('pSub').value.trim()||'Item',cost:+document.getElementById('pCost').value||0,price:+document.getElementById('pPrice').value||299,mrp:+document.getElementById('pMrp').value||799,stock:+document.getElementById('pStock').value||1,images:[...(db.draftImages||[])].map(normalizeUrl).filter(Boolean)};db.products=toArr(db.products).map(norm);const i=db.products.findIndex(x=>String(x.id)===String(item.id));if(i>=0)db.products[i]=item;else{db.productsCleared=false;db.products.unshift(item);}log('Saved '+name);resetProductForm();saveDb('Product saved');}
     function delProduct(id){db.products=toArr(db.products).filter(p=>String(p.id)!==String(id));log('Deleted '+id);saveDb('Deleted');}
     function clearAllDemoProducts(){db.products=[];db.productsCleared=true;resetProductForm();log('Cleared products');saveDb('Cleared');}
     function applyBulkDiscount(){const pct=+document.getElementById('bulkDisc').value;if(!pct)return;db.products=toArr(db.products).map(p=>{const n=norm(p);n.price=Math.max(49,Math.round(n.price*(1-pct/100)));return n;});saveDb('Discount applied');}
@@ -243,7 +252,7 @@
     function saveAndExportApp(){db.appMeta={latestVersion:document.getElementById('appVer').value,apkpureUrl:document.getElementById('appPure').value,apkUrl:document.getElementById('appApk').value,forceUpdate:document.getElementById('appForce').value==='true',releaseNotes:[document.getElementById('appNotes').value]};document.getElementById('appJsonOut').textContent=JSON.stringify(db.appMeta,null,2);saveDb('App saved');}
     function saveSeo(){db.seo={gsc:document.getElementById('seoGsc').value,title:document.getElementById('seoTitle').value,desc:document.getElementById('seoDesc').value};saveDb('SEO saved');}
     function exportBackup(){document.getElementById('backupOut').textContent=JSON.stringify(db,null,2);}
-    function hydrateInputs(){document.getElementById('adBanner').value=db.bannerText||'';document.getElementById('adScript').value=db.adScript||'';renderDraftGallery();}
+    function hydrateInputs(){document.getElementById('adBanner').value=db.bannerText||'';document.getElementById('adScript').value=db.adScript||'';document.getElementById('maintBadge').textContent=db.maintenance?'Store: Maintenance':'Store: Live';document.getElementById('maintBadge').className='pill '+(db.maintenance?'off':'on');renderDraftGallery();}
     function renderAll(){
       const orders=toArr(db.orders), prods=toArr(db.products).map(norm), coupons=toArr(db.coupons);
       document.getElementById('kpiSales').textContent='₹'+orders.reduce((s,o)=>s+(+o.amount||0),0);
