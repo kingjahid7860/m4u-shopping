@@ -74,7 +74,8 @@
   <main>
     <div class="top">
       <h2 id="pageTitle" style="margin:0;">Dashboard & Profit</h2>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="pill on" id="cloudBadge">Firebase: Connecting...</span>
         <span class="pill on" id="maintBadge">Store: Live</span>
         <button class="btn btn-light" onclick="toggleMaintenance()">Maintenance Mode</button>
       </div>
@@ -137,7 +138,7 @@
               <img id="pPreview" class="thumb" alt="Preview" />
               <span style="font-size:12px;color:var(--muted);" id="pImgInfo">No image selected</span>
             </div>
-            <button class="btn btn-primary" onclick="addProduct()">Save Product</button>
+            <button class="btn btn-primary" onclick="addProduct()">Save Product & Push Live</button>
           </div>
         </div>
       </div>
@@ -187,11 +188,11 @@
         <h3 style="margin-top:0;">Multiple Banners & Popunder / Ad Script Slots</h3>
         <div class="field"><label>Hero Banner Text</label><input id="adBanner" value="Festive COD Sale — Extra Savings" /></div>
         <div class="field"><label>Popunder / Custom Ad Script (Paste JS/HTML)</label><textarea id="adScript" rows="4" placeholder="<!-- Paste Adsterra Popunder or custom script -->"></textarea></div>
-        <button class="btn btn-primary" onclick="saveAds()">Save Ad Slots</button>
+        <button class="btn btn-primary" onclick="saveAds()">Save & Push Ad Slots</button>
       </div>
     </section>
 
-    <!-- COUPONS (EDIT / ON-OFF / DELETE) -->
+    <!-- COUPONS -->
     <section class="tab" id="tab-coupons">
       <div class="card">
         <h3 style="margin-top:0;" id="couponFormTitle">Create Coupon</h3>
@@ -204,7 +205,7 @@
           <div class="field"><label>Note</label><input id="cNote" placeholder="20% off on orders above ₹199" /></div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary" onclick="saveCoupon()">Save Coupon</button>
+          <button class="btn btn-primary" onclick="saveCoupon()">Save & Push Coupon</button>
           <button class="btn btn-light" onclick="resetCouponForm()">Cancel</button>
         </div>
       </div>
@@ -235,7 +236,7 @@
           <div class="field"><label>Force Update</label><select id="appForce"><option value="false">No</option><option value="true">Yes</option></select></div>
         </div>
         <div class="field"><label>Release Notes</label><input id="appNotes" value="New coupons, faster COD checkout" /></div>
-        <button class="btn btn-primary" onclick="exportAppJson()">Generate app-version.json</button>
+        <button class="btn btn-primary" onclick="saveAndExportApp()">Save Live & Generate app-version.json</button>
         <pre id="appJsonOut"></pre>
       </div>
     </section>
@@ -247,7 +248,7 @@
         <div class="field"><label>google-site-verification content code</label><input id="seoGsc" placeholder="paste verification token" /></div>
         <div class="field"><label>Meta Title</label><input id="seoTitle" value="M4U Shopping — COD Storefront" /></div>
         <div class="field"><label>Meta Description</label><textarea id="seoDesc" rows="2">Shop fashion, shoes, electronics, and snacks with COD.</textarea></div>
-        <button class="btn btn-dark" onclick="saveSeo()">Save SEO Settings</button>
+        <button class="btn btn-dark" onclick="saveSeo()">Save & Push SEO Settings</button>
       </div>
     </section>
 
@@ -262,8 +263,11 @@
     <!-- SECURITY & BACKUP -->
     <section class="tab" id="tab-settings">
       <div class="card">
-        <h3 style="margin-top:0;">Full JSON Backup & Reset</h3>
-        <button class="btn btn-dark" onclick="exportBackup()">Download Full Backup</button>
+        <h3 style="margin-top:0;">Full JSON Backup & Cloud Sync</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-dark" onclick="exportBackup()">Download Full Backup</button>
+          <button class="btn btn-primary" onclick="pushAllToCloud()">Force Sync All to Firebase</button>
+        </div>
         <pre id="backupOut"></pre>
       </div>
     </section>
@@ -271,11 +275,57 @@
 
   <div class="toast" id="toast"></div>
 
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, set, get, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBnsl2KT1z_c6sRKIQZvbJHhDiXeHhpZ24",
+    authDomain: "vibenet-a7e01.firebaseapp.com",
+    databaseURL: "https://vibenet-a7e01-default-rtdb.firebaseio.com",
+    projectId: "vibenet-a7e01",
+    storageBucket: "vibenet-a7e01.firebasestorage.app",
+    messagingSenderId: "544408101054",
+    appId: "1:544408101054:web:56f8489312110459d17eef",
+    measurementId: "G-Y9HNTDZX8W"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const dbRef = getDatabase(app);
+
+  window.M4U_CLOUD = {
+    db: dbRef,
+    ref,
+    set,
+    get,
+    push,
+    update,
+    remove,
+    onValue
+  };
+  window.dispatchEvent(new Event("m4u-firebase-ready"));
+</script>
+
+
 <script>
 const DB_KEY = 'm4u_admin_v1';
+const CLOUD_PATH = 'm4u_store';
+
 const defaultDb = {
   maintenance: false,
-  logs: ['Admin initialized', 'Seeded COD orders & coupons'],
+  bannerText: 'Festive COD Sale — Extra Savings',
+  adScript: '',
+  seo: { gsc: '', title: 'M4U Shopping — COD Storefront', desc: 'Shop fashion, shoes, electronics, and snacks with COD.' },
+  appMeta: {
+    appName: 'M4U Shopping',
+    latestVersion: '1.2.0',
+    forceUpdate: false,
+    apkpureUrl: 'https://apkpure.com/',
+    apkUrl: 'https://github.com/kingjahid7860/m4u-shopping/releases/latest/download/m4u-shopping.apk',
+    releaseNotes: ['New coupons, faster COD checkout']
+  },
+  logs: ['Admin initialized', 'Firebase Realtime Sync ready'],
   orders: [
     { id: 'M4U-1024', name: 'Rahul Kumar', phone: '9876543210', amount: 299, cost: 140, status: 'Shipped', courier: 'Delhivery', tracking: 'DLV99812' },
     { id: 'M4U-1025', name: 'Neha Singh', phone: '9123456789', amount: 498, cost: 240, status: 'Order Placed', courier: '', tracking: '' }
@@ -294,33 +344,79 @@ const defaultDb = {
   draftImg: ''
 };
 
-let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || defaultDb;
+let db = Object.assign({}, defaultDb, JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {});
+let cloudReady = false;
+let suppressCloudEcho = false;
+
+function setCloudBadge(text, ok = true) {
+  const el = document.getElementById('cloudBadge');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'pill ' + (ok ? 'on' : 'off');
+}
+
+function sanitizeDbForCloud() {
+  const copy = JSON.parse(JSON.stringify(db));
+  delete copy.editingCouponIdx;
+  delete copy.draftImg;
+  copy.updatedAt = Date.now();
+  return copy;
+}
+
+function pushAllToCloud(msg) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  if (!window.M4U_CLOUD) {
+    if (msg) toast(msg + ' (Local only)');
+    return;
+  }
+  const { db: rtdb, ref, set } = window.M4U_CLOUD;
+  suppressCloudEcho = true;
+  set(ref(rtdb, CLOUD_PATH), sanitizeDbForCloud())
+    .then(() => {
+      setCloudBadge('Firebase: Live Synced', true);
+      if (msg) toast(msg + ' • Live on Store');
+    })
+    .catch((err) => {
+      console.error(err);
+      setCloudBadge('Firebase: Rule/Error', false);
+      toast('Saved locally (Check Firebase Rules)');
+    })
+    .finally(() => {
+      setTimeout(() => { suppressCloudEcho = false; }, 400);
+    });
+}
+
 function saveDb(msg) {
   localStorage.setItem(DB_KEY, JSON.stringify(db));
   renderAll();
-  if (msg) toast(msg);
+  pushAllToCloud(msg);
 }
+
 function logAction(msg) {
   db.logs.unshift(`${new Date().toLocaleTimeString()} — ${msg}`);
-  db.logs = db.logs.slice(0, 12);
+  db.logs = db.logs.slice(0, 20);
 }
+
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2000);
+  setTimeout(() => el.classList.remove('show'), 2400);
 }
+
 function showTab(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === id));
   document.getElementById('tab-' + id).classList.add('active');
   document.getElementById('pageTitle').textContent = document.querySelector(`.nav-item[data-tab="${id}"]`).textContent;
 }
+
 function toggleMaintenance() {
   db.maintenance = !db.maintenance;
   logAction('Maintenance mode: ' + (db.maintenance ? 'ON' : 'OFF'));
   saveDb('Maintenance updated');
 }
+
 function onGalleryPick(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -332,11 +428,13 @@ function onGalleryPick(e) {
   };
   reader.readAsDataURL(file);
 }
+
 function onUrlPick(url) {
   db.draftImg = url.trim();
   document.getElementById('pPreview').src = db.draftImg;
   document.getElementById('pImgInfo').textContent = db.draftImg ? 'Hosted URL set' : 'No image selected';
 }
+
 function addProduct() {
   const name = document.getElementById('pName').value.trim();
   if (!name) return toast('Enter product name');
@@ -355,14 +453,17 @@ function addProduct() {
   document.getElementById('pUrl').value = '';
   document.getElementById('pFile').value = '';
   document.getElementById('pPreview').src = '';
+  document.getElementById('pImgInfo').textContent = 'No image selected';
   logAction('Added product: ' + name);
   saveDb('Product saved');
 }
+
 function delProduct(id) {
   db.products = db.products.filter(p => p.id !== id);
   logAction('Deleted product #' + id);
   saveDb('Product deleted');
 }
+
 function applyBulkDiscount() {
   const pct = Number(document.getElementById('bulkDisc').value);
   if (!pct || pct < 1 || pct > 80) return toast('Enter 1-80%');
@@ -370,6 +471,7 @@ function applyBulkDiscount() {
   logAction(`Bulk ${pct}% discount applied`);
   saveDb('Bulk discount applied');
 }
+
 function updateOrder(idx, status) {
   const o = db.orders[idx];
   o.status = status;
@@ -378,24 +480,32 @@ function updateOrder(idx, status) {
   logAction(`Order ${o.id} -> ${status}`);
   saveDb('Order updated');
 }
+
 function addFraud() {
   const v = document.getElementById('fraudInput').value.trim();
   if (!v) return;
   db.fraud.push(v);
   document.getElementById('fraudInput').value = '';
+  logAction('Blocked fraud entry: ' + v);
   saveDb('Blocked');
 }
+
 function addPin() {
   const v = document.getElementById('pinInput').value.trim();
   if (!v) return;
   if (!db.pincodes.includes(v)) db.pincodes.push(v);
   document.getElementById('pinInput').value = '';
+  logAction('Added pincode: ' + v);
   saveDb('Pincode added');
 }
+
 function saveAds() {
+  db.bannerText = document.getElementById('adBanner').value.trim() || 'Festive COD Sale';
+  db.adScript = document.getElementById('adScript').value;
   logAction('Updated ad banner & popunder script');
   saveDb('Ad slots saved');
 }
+
 function saveCoupon() {
   const code = document.getElementById('cCode').value.trim().toUpperCase();
   if (!code) return toast('Enter coupon code');
@@ -408,7 +518,7 @@ function saveCoupon() {
     note: document.getElementById('cNote').value.trim(),
     active: true
   };
-  if (db.editingCouponIdx >= 0) {
+  if (db.editingCouponIdx >= 0 && db.coupons[db.editingCouponIdx]) {
     item.active = db.coupons[db.editingCouponIdx].active;
     db.coupons[db.editingCouponIdx] = item;
     logAction('Edited coupon ' + code);
@@ -419,6 +529,7 @@ function saveCoupon() {
   resetCouponForm();
   saveDb('Coupon saved');
 }
+
 function editCoupon(i) {
   const c = db.coupons[i];
   db.editingCouponIdx = i;
@@ -430,69 +541,108 @@ function editCoupon(i) {
   document.getElementById('cMin').value = c.minOrder;
   document.getElementById('cNote').value = c.note || '';
 }
+
 function toggleCoupon(i) {
   db.coupons[i].active = !db.coupons[i].active;
   logAction(`Coupon ${db.coupons[i].code} -> ${db.coupons[i].active ? 'ON' : 'OFF'}`);
   saveDb('Coupon status changed');
 }
+
 function deleteCoupon(i) {
   const code = db.coupons[i].code;
   db.coupons.splice(i, 1);
   logAction('Deleted coupon ' + code);
   saveDb('Coupon deleted');
 }
+
 function resetCouponForm() {
   db.editingCouponIdx = -1;
   document.getElementById('couponFormTitle').textContent = 'Create Coupon';
   document.getElementById('cCode').value = '';
   document.getElementById('cNote').value = '';
 }
+
 function exportCouponsJson() {
   const payload = { updatedAt: new Date().toISOString().slice(0, 10), coupons: db.coupons };
   document.getElementById('couponsExport').textContent = JSON.stringify(payload, null, 2);
   toast('coupons.json generated');
 }
-function exportAppJson() {
+
+function saveAndExportApp() {
   const payload = {
     appName: 'M4U Shopping',
-    latestVersion: document.getElementById('appVer').value.trim(),
+    latestVersion: document.getElementById('appVer').value.trim() || '1.2.0',
     forceUpdate: document.getElementById('appForce').value === 'true',
-    apkpureUrl: document.getElementById('appPure').value.trim(),
-    apkUrl: document.getElementById('appApk').value.trim(),
-    releaseNotes: [document.getElementById('appNotes').value.trim()],
+    apkpureUrl: document.getElementById('appPure').value.trim() || 'https://apkpure.com/',
+    apkUrl: document.getElementById('appApk').value.trim() || '#',
+    releaseNotes: [document.getElementById('appNotes').value.trim() || 'Update'],
     updatedAt: new Date().toISOString().slice(0, 10)
   };
+  db.appMeta = payload;
   document.getElementById('appJsonOut').textContent = JSON.stringify(payload, null, 2);
-  toast('app-version.json generated');
+  logAction('Updated app version -> ' + payload.latestVersion);
+  saveDb('App config saved');
 }
+
 function saveSeo() {
+  db.seo = {
+    gsc: document.getElementById('seoGsc').value.trim(),
+    title: document.getElementById('seoTitle').value.trim() || 'M4U Shopping',
+    desc: document.getElementById('seoDesc').value.trim()
+  };
   logAction('Saved SEO & Google verification settings');
-  toast('SEO settings saved');
+  saveDb('SEO settings saved');
 }
+
 function exportBackup() {
   document.getElementById('backupOut').textContent = JSON.stringify(db, null, 2);
   toast('Backup ready');
 }
+
+function hydrateInputs() {
+  document.getElementById('adBanner').value = db.bannerText || '';
+  document.getElementById('adScript').value = db.adScript || '';
+  if (db.seo) {
+    document.getElementById('seoGsc').value = db.seo.gsc || '';
+    document.getElementById('seoTitle').value = db.seo.title || '';
+    document.getElementById('seoDesc').value = db.seo.desc || '';
+  }
+  if (db.appMeta) {
+    document.getElementById('appVer').value = db.appMeta.latestVersion || '1.2.0';
+    document.getElementById('appPure').value = db.appMeta.apkpureUrl || 'https://apkpure.com/';
+    document.getElementById('appApk').value = db.appMeta.apkUrl || '#';
+    document.getElementById('appForce').value = String(Boolean(db.appMeta.forceUpdate));
+    document.getElementById('appNotes').value = (db.appMeta.releaseNotes && db.appMeta.releaseNotes[0]) || '';
+  }
+}
+
 function renderAll() {
-  const sales = db.orders.reduce((s, o) => s + o.amount, 0);
-  const profit = db.orders.reduce((s, o) => s + (o.amount - o.cost), 0);
+  const orders = Array.isArray(db.orders) ? db.orders : Object.values(db.orders || {});
+  const products = Array.isArray(db.products) ? db.products : Object.values(db.products || {});
+  const coupons = Array.isArray(db.coupons) ? db.coupons : Object.values(db.coupons || {});
+  const logs = Array.isArray(db.logs) ? db.logs : Object.values(db.logs || {});
+  const fraud = Array.isArray(db.fraud) ? db.fraud : Object.values(db.fraud || {});
+  const pincodes = Array.isArray(db.pincodes) ? db.pincodes : Object.values(db.pincodes || {});
+
+  const sales = orders.reduce((s, o) => s + Number(o.amount || 0), 0);
+  const profit = orders.reduce((s, o) => s + (Number(o.amount || 0) - Number(o.cost || 0)), 0);
   document.getElementById('kpiSales').textContent = '₹' + sales;
   document.getElementById('kpiProfit').textContent = '₹' + profit;
-  document.getElementById('kpiOrders').textContent = db.orders.length;
-  document.getElementById('kpiProds').textContent = db.products.length;
+  document.getElementById('kpiOrders').textContent = orders.length;
+  document.getElementById('kpiProds').textContent = products.length;
   document.getElementById('maintBadge').textContent = db.maintenance ? 'Store: Maintenance' : 'Store: Live';
   document.getElementById('maintBadge').className = 'pill ' + (db.maintenance ? 'off' : 'on');
-  document.getElementById('logList').innerHTML = db.logs.map(l => `<li>${l}</li>`).join('');
+  document.getElementById('logList').innerHTML = logs.map(l => `<li>${l}</li>`).join('');
 
-  document.getElementById('ordersBody').innerHTML = db.orders.map((o, i) => `
+  document.getElementById('ordersBody').innerHTML = orders.map((o, i) => `
     <tr>
       <td><strong>${o.id}</strong></td>
       <td>${o.name}<br><span style="color:var(--muted);font-size:11px;">${o.phone}</span></td>
       <td>₹${o.amount}</td>
       <td>${o.status}</td>
       <td>
-        <input id="cour-${i}" value="${o.courier}" placeholder="Courier" style="width:95px;margin-bottom:4px;" /><br>
-        <input id="trk-${i}" value="${o.tracking}" placeholder="Tracking ID" style="width:95px;" />
+        <input id="cour-${i}" value="${o.courier || ''}" placeholder="Courier" style="width:95px;margin-bottom:4px;" /><br>
+        <input id="trk-${i}" value="${o.tracking || ''}" placeholder="Tracking ID" style="width:95px;" />
       </td>
       <td>
         <select onchange="updateOrder(${i}, this.value)">
@@ -502,7 +652,7 @@ function renderAll() {
       </td>
     </tr>`).join('');
 
-  document.getElementById('prodsBody').innerHTML = db.products.map(p => `
+  document.getElementById('prodsBody').innerHTML = products.map(p => `
     <tr>
       <td>${p.img ? `<img class="thumb" src="${p.img}" />` : '📦'}</td>
       <td><strong>${p.name}</strong></td>
@@ -512,10 +662,10 @@ function renderAll() {
       <td><button class="btn btn-light" onclick="delProduct(${p.id})">Delete</button></td>
     </tr>`).join('');
 
-  document.getElementById('fraudList').innerHTML = db.fraud.map(f => `<li>${f}</li>`).join('');
-  document.getElementById('pinList').innerHTML = db.pincodes.map(p => `<span class="pill on">${p}</span>`).join('');
+  document.getElementById('fraudList').innerHTML = fraud.map(f => `<li>${f}</li>`).join('');
+  document.getElementById('pinList').innerHTML = pincodes.map(p => `<span class="pill on">${p}</span>`).join('');
 
-  document.getElementById('couponsBody').innerHTML = db.coupons.map((c, i) => `
+  document.getElementById('couponsBody').innerHTML = coupons.map((c, i) => `
     <tr>
       <td><strong>${c.code}</strong></td>
       <td>${c.type === 'percent' ? c.value + '% off' : '₹' + c.value + ' off'} (min ₹${c.minOrder})</td>
@@ -528,7 +678,42 @@ function renderAll() {
       </td>
     </tr>`).join('');
 }
+
+function attachRealtimeAdmin() {
+  if (!window.M4U_CLOUD || cloudReady) return;
+  cloudReady = true;
+  const { db: rtdb, ref, onValue, get, set } = window.M4U_CLOUD;
+  const storeRef = ref(rtdb, CLOUD_PATH);
+
+  get(storeRef).then((snap) => {
+    if (!snap.exists()) {
+      set(storeRef, sanitizeDbForCloud()).catch(() => {});
+    }
+  }).catch(() => {});
+
+  onValue(storeRef, (snap) => {
+    if (suppressCloudEcho) return;
+    const cloudData = snap.val();
+    if (!cloudData) return;
+    const editIdx = db.editingCouponIdx;
+    const draft = db.draftImg;
+    db = Object.assign({}, defaultDb, cloudData);
+    db.editingCouponIdx = editIdx;
+    db.draftImg = draft;
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    setCloudBadge('Firebase: Live Synced', true);
+    hydrateInputs();
+    renderAll();
+  }, (err) => {
+    console.error(err);
+    setCloudBadge('Firebase: Rules Blocked', false);
+  });
+}
+
+window.addEventListener('m4u-firebase-ready', attachRealtimeAdmin);
+hydrateInputs();
 renderAll();
+if (window.M4U_CLOUD) attachRealtimeAdmin();
 </script>
 </body>
 </html>
