@@ -5,316 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>M4U Shopping — Mobile Storefront</title>
   <style>
-    :root {
-      --bg: #f5f6f8;
-      --surface: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --brand: #e11d48;
-      --brand-dark: #be123c;
-      --accent: #0f172a;
-      --ok: #059669;
-      --warn: #d97706;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #0f172a;
-      color: var(--ink);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .shell {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100dvh;
-      margin: 0 auto;
-      background: var(--bg);
-      position: relative;
-      padding-bottom: 76px;
-      overflow-x: hidden;
-    }
-    .ticker {
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .ticker button {
-      background: var(--brand);
-      color: #fff;
-      border: 0;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    header.topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand {
-      font-weight: 900;
-      font-size: 17px;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .brand span { color: var(--brand); }
-    .search-pill {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 6px 10px;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      display: grid;
-      place-items: center;
-      position: relative;
-      cursor: pointer;
-      font-size: 15px;
-    }
-    .badge-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: var(--brand);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-    }
-    main.page { padding: 12px; display: none; }
-    main.page.active { display: block; }
-    .hero {
-      background: linear-gradient(135deg, #111827, #881337);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 18px 16px;
-      margin-bottom: 12px;
-    }
-    .hero h1 { margin: 0 0 6px; font-size: 20px; }
-    .hero p { margin: 0 0 12px; font-size: 13px; opacity: 0.9; }
-    .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-dark { background: var(--accent); color: #fff; }
-    .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-    .section-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 14px 0 8px;
-      font-size: 15px;
-      font-weight: 800;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .thumb {
-      aspect-ratio: 1 / 1;
-      background: #f1f5f9;
-      display: grid;
-      place-items: center;
-      font-size: 44px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-    }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .title { font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; }
-    .meta { font-size: 11px; color: var(--muted); }
-    .price-row { display: flex; align-items: baseline; gap: 6px; margin-top: auto; }
-    .price { font-size: 15px; font-weight: 900; }
-    .mrp { font-size: 11px; color: var(--muted); text-decoration: line-through; }
-    .off { font-size: 11px; color: var(--ok); font-weight: 800; }
-    .split-cats { display: grid; grid-template-columns: 112px 1fr; gap: 10px; min-height: 60dvh; }
-    .cat-list { display: flex; flex-direction: column; gap: 6px; }
-    .cat-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-    .cat-item.active { border-color: var(--brand); color: var(--brand); background: #fff1f2; }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .field input, .field select {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .timeline { display: flex; flex-direction: column; gap: 10px; }
-    .step { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
-    .dot {
-      width: 12px; height: 12px; border-radius: 999px; margin-top: 3px; flex-shrink: 0;
-      background: var(--line);
-    }
-    .dot.done { background: var(--ok); }
-    nav.bottom {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
-      z-index: 30;
-    }
-    .nav-btn {
-      border: 0;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 2px;
-    }
-    .nav-btn.active { color: var(--brand); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border-radius: 16px;
-      padding: 16px;
-      max-height: 85dvh;
-      overflow-y: auto;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 90;
-      display: none;
-    }
-    .toast.show { display: block; }
-    .maint-overlay {
-      position: fixed;
-      inset: 0;
-      background: #0f172a;
-      color: #fff;
-      z-index: 120;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-    }
-    .maint-overlay.show { display: flex; }
+    :root { --bg:#f5f6f8; --surface:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --brand:#e11d48; --accent:#0f172a; --ok:#059669; --radius:14px; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; padding:0; background:#0f172a; color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    .shell { width:100%; max-width:430px; min-height:100dvh; margin:0 auto; background:var(--bg); position:relative; padding-bottom:76px; overflow-x:hidden; }
+    .ticker { background:var(--accent); color:#fff; font-size:12px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .ticker button { background:var(--brand); color:#fff; border:0; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; }
+    header.topbar { position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--line); padding:10px 12px; display:flex; align-items:center; gap:8px; }
+    .brand { font-weight:900; font-size:17px; cursor:pointer; }
+    .brand span { color:var(--brand); }
+    .search-pill { flex:1; display:flex; align-items:center; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:13px; color:var(--muted); cursor:pointer; }
+    .icon-btn { width:36px; height:36px; border-radius:999px; border:1px solid var(--line); background:var(--surface); display:grid; place-items:center; position:relative; cursor:pointer; font-size:15px; }
+    .badge-dot { position:absolute; top:-3px; right:-3px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--brand); color:#fff; font-size:10px; font-weight:800; display:grid; place-items:center; }
+    main.page { padding:12px; display:none; } main.page.active { display:block; }
+    .hero { background:linear-gradient(135deg,#111827,#881337); color:#fff; border-radius:var(--radius); padding:18px 16px; margin-bottom:12px; }
+    .hero h1 { margin:0 0 6px; font-size:20px; } .hero p { margin:0 0 12px; font-size:13px; opacity:0.9; }
+    .btn { border:0; border-radius:10px; padding:10px 14px; font-weight:700; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+    .btn-primary { background:var(--brand); color:#fff; } .btn-dark { background:var(--accent); color:#fff; } .btn-ghost { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+    .section-title { display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; font-size:15px; font-weight:800; }
+    .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+    .chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; }
+    .thumb { aspect-ratio:1/1; background:#f1f5f9; display:grid; place-items:center; font-size:44px; cursor:pointer; position:relative; overflow:hidden; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .pdp-gallery { display:flex; gap:8px; overflow-x:auto; margin-bottom:10px; }
+    .pdp-gallery img { width:64px; height:64px; border-radius:8px; object-fit:cover; border:2px solid var(--line); cursor:pointer; flex-shrink:0; }
+    .pdp-gallery img.active { border-color:var(--brand); }
+    .card-body { padding:10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+    .title { font-size:13px; font-weight:700; line-height:1.25; cursor:pointer; }
+    .meta { font-size:11px; color:var(--muted); }
+    .price-row { display:flex; align-items:baseline; gap:6px; margin-top:auto; }
+    .price { font-size:15px; font-weight:900; } .mrp { font-size:11px; color:var(--muted); text-decoration:line-through; } .off { font-size:11px; color:var(--ok); font-weight:800; }
+    .split-cats { display:grid; grid-template-columns:112px 1fr; gap:10px; min-height:60dvh; }
+    .cat-list { display:flex; flex-direction:column; gap:6px; }
+    .cat-item { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 8px; font-size:12px; font-weight:700; text-align:left; cursor:pointer; }
+    .cat-item.active { border-color:var(--brand); color:var(--brand); background:#fff1f2; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin-bottom:10px; }
+    .field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+    .field label { font-size:12px; font-weight:700; color:var(--muted); }
+    .field input, .field select { border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; background:#fff; }
+    .timeline { display:flex; flex-direction:column; gap:10px; }
+    .step { display:flex; gap:10px; align-items:flex-start; font-size:13px; }
+    .dot { width:12px; height:12px; border-radius:999px; margin-top:3px; flex-shrink:0; background:var(--line); }
+    .dot.done { background:var(--ok); }
+    nav.bottom { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:var(--surface); border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px; z-index:30; }
+    .nav-btn { border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; color:var(--muted); cursor:pointer; padding:4px 2px; }
+    .nav-btn.active { color:var(--brand); }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.65); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:100%; max-width:390px; background:var(--surface); border-radius:16px; padding:16px; max-height:85dvh; overflow-y:auto; }
+    .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:var(--accent); color:#fff; padding:9px 14px; border-radius:999px; font-size:12px; font-weight:700; z-index:90; display:none; }
+    .toast.show { display:block; }
+    .maint-overlay { position:fixed; inset:0; background:#0f172a; color:#fff; z-index:120; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+    .maint-overlay.show { display:flex; }
   </style>
 </head>
 <body>
@@ -328,61 +73,37 @@
     <span id="tickerText">Use code M4U20 for extra savings</span>
     <button onclick="openModal('couponModal')">Coupons</button>
   </div>
-
   <header class="topbar">
     <div class="brand" onclick="go('home')">M4U<span>Shop</span></div>
-    <div class="search-pill" onclick="go('search')">
-      <span>Search</span>
-      <strong style="margin-left:auto;color:var(--brand);font-size:11px;">Photo</strong>
-    </div>
+    <div class="search-pill" onclick="go('search')"><span>Search</span><strong style="margin-left:auto;color:var(--brand);font-size:11px;">Photo</strong></div>
     <button class="icon-btn" onclick="go('track')" title="Track">📦</button>
-    <button class="icon-btn" onclick="go('cart')" title="Cart">
-      🛒<span class="badge-dot" id="cartCount">0</span>
-    </button>
+    <button class="icon-btn" onclick="go('cart')" title="Cart">🛒<span class="badge-dot" id="cartCount">0</span></button>
   </header>
 
-  <!-- HOME -->
   <main class="page active" id="page-home">
     <div class="hero">
       <h1 id="heroTitle">Everyday Style & Essentials</h1>
       <p id="heroSub">Fast COD delivery, same-category picks, and live coupon mailbox.</p>
       <button class="btn btn-primary" onclick="go('cats')">Explore Categories</button>
     </div>
-
     <div class="chips" id="homeChips"></div>
-
-    <div class="section-title">
-      <span id="secTrending">Trending Picks</span>
-      <span class="meta" id="currencyTag">INR ₹</span>
-    </div>
+    <div class="section-title"><span id="secTrending">Trending Picks</span><span class="meta" id="currencyTag">INR ₹</span></div>
     <div class="grid" id="homeGrid"></div>
   </main>
 
-  <!-- CATEGORIES -->
   <main class="page" id="page-cats">
     <div class="section-title"><span>Categories</span></div>
-    <div class="split-cats">
-      <div class="cat-list" id="catSidebar"></div>
-      <div class="grid" id="catProducts"></div>
-    </div>
+    <div class="split-cats"><div class="cat-list" id="catSidebar"></div><div class="grid" id="catProducts"></div></div>
   </main>
 
-  <!-- SEARCH + PHOTO SEARCH -->
   <main class="page" id="page-search">
     <div class="panel">
-      <div class="field" style="margin-bottom:8px;">
-        <label>Search Products</label>
-        <input id="searchInput" placeholder="Kurti, Shirt, Shoes, Snacks..." oninput="renderSearch()" />
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label>Visual Photo Search (Gallery)</label>
-        <input type="file" accept="image/*" onchange="handlePhotoSearch(event)" />
-      </div>
+      <div class="field"><label>Search Products</label><input id="searchInput" placeholder="Kurti, Shirt, Shoes..." oninput="renderSearch()" /></div>
+      <div class="field" style="margin-bottom:0;"><label>Visual Photo Search</label><input type="file" accept="image/*" onchange="handlePhotoSearch(event)" /></div>
     </div>
     <div class="grid" id="searchGrid"></div>
   </main>
 
-  <!-- PRODUCT DETAIL -->
   <main class="page" id="page-pdp">
     <button class="btn btn-ghost" style="margin-bottom:10px;" onclick="go('home')">← Back</button>
     <div id="pdpContent"></div>
@@ -390,82 +111,41 @@
     <div class="grid" id="similarGrid"></div>
   </main>
 
-  <!-- CART & COD CHECKOUT -->
   <main class="page" id="page-cart">
     <div class="section-title"><span>Shopping Bag & COD Checkout</span></div>
     <div class="panel" id="cartItems"></div>
-
     <div class="panel">
-      <div class="field" style="margin-bottom:8px;">
-        <label>Coupon Code</label>
-        <div style="display:flex;gap:8px;">
-          <input id="couponInput" placeholder="M4U20" style="flex:1;" />
-          <button class="btn btn-dark" onclick="applyCoupon()">Apply</button>
-        </div>
-      </div>
+      <div class="field"><label>Coupon Code</label><div style="display:flex;gap:8px;"><input id="couponInput" placeholder="M4U20" style="flex:1;" /><button class="btn btn-dark" onclick="applyCoupon()">Apply</button></div></div>
       <div id="priceSummary" class="meta"></div>
     </div>
-
     <div class="panel">
-      <div class="section-title" style="margin-top:0;"><span>Cash on Delivery (COD) Details</span></div>
-      <div class="field"><label>Full Name</label><input id="codName" placeholder="Customer name" /></div>
-      <div class="field"><label>Mobile Number</label><input id="codPhone" placeholder="10-digit mobile" /></div>
-      <div class="field"><label>Pincode</label><input id="codPin" placeholder="Postal code" /></div>
-      <div class="field"><label>Full Address</label><input id="codAddr" placeholder="House, street, landmark, city" /></div>
+      <div class="section-title" style="margin-top:0;"><span>COD Details</span></div>
+      <div class="field"><label>Full Name</label><input id="codName" /></div>
+      <div class="field"><label>Mobile Number</label><input id="codPhone" /></div>
+      <div class="field"><label>Pincode</label><input id="codPin" /></div>
+      <div class="field"><label>Full Address</label><input id="codAddr" /></div>
       <button class="btn btn-primary" style="width:100%;" onclick="placeCODOrder()">Place COD Order</button>
     </div>
   </main>
 
-  <!-- TRACK ORDER -->
   <main class="page" id="page-track">
     <div class="section-title"><span>Track Order</span></div>
-    <div class="panel">
-      <div style="display:flex;gap:8px;">
-        <input id="trackInput" placeholder="Enter Order ID (e.g. M4U-1024)" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;" />
-        <button class="btn btn-dark" onclick="renderTrack()">Track</button>
-      </div>
-    </div>
+    <div class="panel"><div style="display:flex;gap:8px;"><input id="trackInput" placeholder="M4U-1024" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;" /><button class="btn btn-dark" onclick="renderTrack()">Track</button></div></div>
     <div id="trackResult"></div>
   </main>
 
-  <!-- PROFILE -->
   <main class="page" id="page-profile">
-    <div class="hero" style="margin-bottom:10px;">
-      <h1 style="font-size:18px;">M4U Member</h1>
-      <p style="margin:0;">COD Orders • Wishlist • App Updates</p>
-    </div>
-
+    <div class="hero"><h1 style="font-size:18px;">M4U Member</h1><p style="margin:0;">COD Orders • Wishlist • App Updates</p></div>
     <div class="panel">
-      <div class="field">
-        <label>Language</label>
-        <select id="langSelect" onchange="setLang(this.value)">
-          <option value="en">English</option>
-          <option value="hi">हिन्दी</option>
-          <option value="hinglish">Hinglish</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-ghost" style="flex:1;" onclick="openModal('countryModal')">Country / Currency</button>
-        <button class="btn btn-ghost" style="flex:1;" onclick="openModal('couponModal')">Coupon Mailbox</button>
-      </div>
+      <div class="field"><label>Language</label><select id="langSelect" onchange="setLang(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="openModal('countryModal')">Country</button><button class="btn btn-ghost" style="flex:1;" onclick="openModal('couponModal')">Coupons</button></div>
     </div>
-
     <div class="panel">
-      <div class="section-title" style="margin-top:0;">
-        <span>M4U App & Updates</span>
-        <span class="off" id="appVerBadge">v1.0.0</span>
-      </div>
-      <p class="meta" id="appUpdateNote">Checking live app version...</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="openModal('updateModal')">Check Update</button>
-        <a class="btn btn-ghost" id="apkpureLink" href="https://apkpure.com/" target="_blank" rel="noopener">APKPure</a>
-      </div>
+      <div class="section-title" style="margin-top:0;"><span>App Updates</span><span class="off" id="appVerBadge">v1.0.0</span></div>
+      <p class="meta" id="appUpdateNote"></p>
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="openModal('updateModal')">Check Update</button><a class="btn btn-ghost" id="apkpureLink" href="https://apkpure.com/" target="_blank">APKPure</a></div>
     </div>
-
-    <div class="panel">
-      <div class="section-title" style="margin-top:0;"><span>Wishlist</span></div>
-      <div class="grid" id="wishlistGrid"></div>
-    </div>
+    <div class="panel"><div class="section-title" style="margin-top:0;"><span>Wishlist</span></div><div class="grid" id="wishlistGrid"></div></div>
   </main>
 
   <nav class="bottom">
@@ -477,45 +157,15 @@
   </nav>
 </div>
 
-<!-- COUNTRY MODAL -->
-<div class="modal-backdrop" id="countryModal">
-  <div class="modal">
-    <h3 style="margin:0 0 8px;">Select Country & Currency</h3>
-    <div id="countryOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </div>
-</div>
-
-<!-- COUPON MAILBOX MODAL -->
-<div class="modal-backdrop" id="couponModal">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h3 style="margin:0;">Coupon Mailbox</h3>
-      <button class="btn btn-ghost" onclick="closeModal('couponModal')">✕</button>
-    </div>
-    <div id="couponList"></div>
-  </div>
-</div>
-
-<!-- UPDATE POPUP MODAL -->
-<div class="modal-backdrop" id="updateModal">
-  <div class="modal">
-    <h3 style="margin:0 0 6px;">App Update Available</h3>
-    <p class="meta" id="updateModalBody"></p>
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <a class="btn btn-primary" style="flex:1;" id="directApkBtn" href="#" download>Direct APK</a>
-      <button class="btn btn-ghost" onclick="closeModal('updateModal')">Later</button>
-    </div>
-  </div>
-</div>
-
+<div class="modal-backdrop" id="countryModal"><div class="modal"><h3 style="margin:0 0 8px;">Select Country</h3><div id="countryOptions" style="display:flex;flex-direction:column;gap:8px;"></div></div></div>
+<div class="modal-backdrop" id="couponModal"><div class="modal"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;">Coupons</h3><button class="btn btn-ghost" onclick="closeModal('couponModal')">✕</button></div><div id="couponList"></div></div></div>
+<div class="modal-backdrop" id="updateModal"><div class="modal"><h3 style="margin:0 0 6px;">App Update</h3><p class="meta" id="updateModalBody"></p><div style="display:flex;gap:8px;margin-top:12px;"><a class="btn btn-primary" style="flex:1;" id="directApkBtn" href="#">Direct APK</a><button class="btn btn-ghost" onclick="closeModal('updateModal')">Later</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="adSlotContainer" style="display:none;"></div>
 
-
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getDatabase, ref, set, get, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
+  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
   const firebaseConfig = {
     apiKey: "AIzaSyBnsl2KT1z_c6sRKIQZvbJHhDiXeHhpZ24",
     authDomain: "vibenet-a7e01.firebaseapp.com",
@@ -526,442 +176,52 @@
     appId: "1:544408101054:web:56f8489312110459d17eef",
     measurementId: "G-Y9HNTDZX8W"
   };
-
   const app = initializeApp(firebaseConfig);
-  const dbRef = getDatabase(app);
-
-  window.M4U_CLOUD = {
-    db: dbRef,
-    ref,
-    set,
-    get,
-    push,
-    update,
-    remove,
-    onValue
-  };
+  window.M4U_CLOUD = { db: getDatabase(app), ref, set, get, onValue };
   window.dispatchEvent(new Event("m4u-firebase-ready"));
 </script>
 
-
 <script>
-const CLOUD_PATH = 'm4u_store';
-const CURRENCIES = {
-  IN: { country: 'India', code: 'INR', symbol: '₹', rate: 1 },
-  US: { country: 'United States', code: 'USD', symbol: '$', rate: 0.012 },
-  AE: { country: 'UAE', code: 'AED', symbol: 'AED ', rate: 0.044 },
-  GB: { country: 'United Kingdom', code: 'GBP', symbol: '£', rate: 0.0095 }
-};
-
-const FALLBACK_PRODUCTS = [
-  { id: 1, name: 'Printed Cotton Kurti', cat: 'Women', sub: 'Kurtis', cost: 140, price: 299, mrp: 799, emoji: '👗', img: '' },
-  { id: 2, name: 'Oversized Men T-Shirt', cat: 'Men', sub: 'T-shirts', cost: 110, price: 199, mrp: 599, emoji: '👕', img: '' },
-  { id: 3, name: 'Daily Running Shoes', cat: 'Shoes', sub: 'Sports shoes', cost: 160, price: 299, mrp: 999, emoji: '👟', img: '' },
-  { id: 4, name: 'Wireless Earbuds Case', cat: 'Electronics', sub: 'Earbuds', cost: 150, price: 299, mrp: 899, emoji: '🎧', img: '' }
-];
-
-const FALLBACK_COUPONS = [
-  { code: 'M4U20', type: 'percent', value: 20, minOrder: 199, active: true, channel: 'Telegram', note: '20% off above ₹199' },
-  { code: 'M4U10', type: 'percent', value: 10, minOrder: 99, active: true, channel: 'Mailbox', note: '10% off above ₹99' }
-];
-
-const state = {
-  country: localStorage.getItem('m4u_country') || 'IN',
-  lang: localStorage.getItem('m4u_lang') || 'en',
-  cart: JSON.parse(localStorage.getItem('m4u_cart') || '[]'),
-  wish: JSON.parse(localStorage.getItem('m4u_wish') || '[]'),
-  coupon: JSON.parse(localStorage.getItem('m4u_coupon') || 'null'),
-  orders: JSON.parse(localStorage.getItem('m4u_orders') || '[{"id":"M4U-1024","status":"Shipped","total":299,"courier":"Delhivery","tracking":"DLV99812","name":"Demo Customer","pin":"841428"}]'),
-  products: FALLBACK_PRODUCTS,
-  coupons: FALLBACK_COUPONS,
-  pincodes: ['841428', '110001', '400001'],
-  fraud: ['9999900000'],
-  maintenance: false,
-  bannerText: 'Use code M4U20 for extra savings',
-  adScript: '',
-  appMeta: { latestVersion: '1.2.0', apkpureUrl: 'https://apkpure.com/', apkUrl: '#', releaseNotes: ['Faster UI & Live Sync'] },
-  activeCat: 'Women',
-  selectedPdp: null
-};
-
-let adScriptInjected = '';
-
-function fmt(inr) {
-  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
-  const val = (Number(inr || 0) * c.rate).toFixed(c.code === 'INR' ? 0 : 2);
-  return `${c.symbol}${val}`;
-}
-
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-function save() {
-  localStorage.setItem('m4u_cart', JSON.stringify(state.cart));
-  localStorage.setItem('m4u_wish', JSON.stringify(state.wish));
-  localStorage.setItem('m4u_coupon', JSON.stringify(state.coupon));
-  localStorage.setItem('m4u_orders', JSON.stringify(state.orders));
-  document.getElementById('cartCount').textContent = state.cart.reduce((s, i) => s + i.qty, 0);
-}
-
-function go(page) {
-  document.querySelectorAll('main.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === page));
-  if (page === 'cats') renderCats();
-  if (page === 'search') renderSearch();
-  if (page === 'cart') renderCart();
-  if (page === 'track') renderTrack();
-  if (page === 'profile') renderProfile();
-}
-
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function thumbHtml(p) {
-  if (p.img) return `<img src="${p.img}" alt="${p.name}" />`;
-  return p.emoji || '🛍️';
-}
-
-function productCard(p) {
-  const price = Number(p.price || 99);
-  const mrp = Number(p.mrp || Math.round(price * 2.4));
-  const off = Math.max(5, Math.round(((mrp - price) / mrp) * 100));
-  const wished = state.wish.includes(p.id);
-  return `
-    <div class="card">
-      <div class="thumb" onclick="openPdp(${p.id})">${thumbHtml(p)}</div>
-      <div class="card-body">
-        <div class="title" onclick="openPdp(${p.id})">${p.name}</div>
-        <div class="meta">${p.cat || 'General'} • ${p.sub || 'Item'}</div>
-        <div class="price-row">
-          <span class="price">${fmt(price)}</span>
-          <span class="mrp">${fmt(mrp)}</span>
-          <span class="off">${off}%</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-primary" style="flex:1;padding:7px 8px;font-size:11px;" onclick="addToCart(${p.id})">Add</button>
-          <button class="btn btn-ghost" style="padding:7px 8px;font-size:11px;" onclick="toggleWish(${p.id})">${wished ? '♥' : '♡'}</button>
-        </div>
-      </div>
-    </div>`;
-}
-
-function getCategories() {
-  const cats = [...new Set(state.products.map(p => p.cat || 'General'))];
-  return cats.length ? cats : ['Women', 'Men', 'Shoes', 'Electronics'];
-}
-
-function renderHome() {
-  const cats = getCategories();
-  if (!cats.includes(state.activeCat)) state.activeCat = cats[0];
-  document.getElementById('tickerText').textContent = state.bannerText || 'Use code M4U20 for extra savings';
-  document.getElementById('maintOverlay').classList.toggle('show', Boolean(state.maintenance));
-  const c = CURRENCIES[state.country || 'IN'] || CURRENCIES.IN;
-  document.getElementById('currencyTag').textContent = `${c.code} ${c.symbol}`;
-
-  document.getElementById('homeChips').innerHTML =
-    `<button class="chip ${state.activeCat === 'ALL' ? 'active' : ''}" onclick="filterHome('ALL')">All</button>` +
-    cats.map(cat => `<button class="chip ${state.activeCat === cat ? 'active' : ''}" onclick="filterHome('${cat}')">${cat}</button>`).join('');
-
-  const list = state.activeCat === 'ALL'
-    ? state.products
-    : state.products.filter(p => (p.cat || 'General') === state.activeCat);
-  document.getElementById('homeGrid').innerHTML = (list.length ? list : state.products).map(productCard).join('');
-}
-
-function filterHome(cat) {
-  state.activeCat = cat;
-  renderHome();
-}
-
-function renderCats() {
-  const cats = getCategories();
-  if (!cats.includes(state.activeCat)) state.activeCat = cats[0];
-  document.getElementById('catSidebar').innerHTML = cats.map(cat =>
-    `<button class="cat-item ${state.activeCat === cat ? 'active' : ''}" onclick="selectCat('${cat}')">${cat}</button>`
-  ).join('');
-  const list = state.products.filter(p => (p.cat || 'General') === state.activeCat);
-  document.getElementById('catProducts').innerHTML = list.map(productCard).join('');
-}
-
-function selectCat(cat) {
-  state.activeCat = cat;
-  renderCats();
-}
-
-function openPdp(id) {
-  const p = state.products.find(item => String(item.id) === String(id));
-  if (!p) return;
-  state.selectedPdp = p;
-  document.getElementById('pdpContent').innerHTML = `
-    <div class="panel">
-      <div class="thumb" style="border-radius:12px;margin-bottom:10px;">${thumbHtml(p)}</div>
-      <h2 style="margin:0 0 6px;font-size:18px;">${p.name}</h2>
-      <div class="meta" style="margin-bottom:8px;">${p.cat} • ${p.sub} • Stock: ${p.stock ?? 10}</div>
-      <div class="price-row" style="margin-bottom:12px;">
-        <span class="price" style="font-size:20px;">${fmt(p.price)}</span>
-        <span class="mrp">${fmt(p.mrp || Math.round(p.price * 2.4))}</span>
-      </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="addToCart(${p.id})">Add to Bag (COD)</button>
-    </div>`;
-  const similar = state.products.filter(item => item.id !== p.id && item.sub === p.sub);
-  const fallbackSim = state.products.filter(item => item.id !== p.id).slice(0, 4);
-  document.getElementById('similarGrid').innerHTML = (similar.length ? similar : fallbackSim).map(productCard).join('');
-  go('pdp');
-}
-
-function addToCart(id) {
-  const p = state.products.find(item => String(item.id) === String(id));
-  if (!p) return;
-  const found = state.cart.find(i => String(i.id) === String(id));
-  if (found) found.qty += 1;
-  else state.cart.push({ id: p.id, name: p.name, price: Number(p.price), cost: Number(p.cost || 0), qty: 1 });
-  save();
-  toast('Added to bag');
-}
-
-function toggleWish(id) {
-  if (state.wish.includes(id)) state.wish = state.wish.filter(x => x !== id);
-  else state.wish.push(id);
-  save();
-  renderHome();
-}
-
-function renderSearch() {
-  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-  const list = !q ? state.products : state.products.filter(p =>
-    `${p.name} ${p.cat} ${p.sub}`.toLowerCase().includes(q)
-  );
-  document.getElementById('searchGrid').innerHTML = list.map(productCard).join('');
-}
-
-function handlePhotoSearch() {
-  toast('Showing visually matched picks');
-  document.getElementById('searchGrid').innerHTML = state.products.slice(0, 4).map(productCard).join('');
-}
-
-function renderCart() {
-  const box = document.getElementById('cartItems');
-  if (!state.cart.length) {
-    box.innerHTML = '<div class="meta">Your bag is empty.</div>';
-    document.getElementById('priceSummary').textContent = '';
-    return;
-  }
-  box.innerHTML = state.cart.map((item, idx) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">
-      <div><strong>${item.name}</strong><div class="meta">${fmt(item.price)} × ${item.qty}</div></div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost" onclick="changeQty(${idx},-1)">-</button>
-        <button class="btn btn-ghost" onclick="changeQty(${idx},1)">+</button>
-      </div>
-    </div>`).join('');
-
-  const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-  let discount = 0;
-  const activeCoupons = (state.coupons || []).filter(c => c.active !== false);
-  if (state.coupon) {
-    const match = activeCoupons.find(c => c.code === state.coupon.code);
-    if (match && subtotal >= Number(match.minOrder || 0)) {
-      discount = match.type === 'flat' ? Number(match.value) : Math.round((subtotal * Number(match.value)) / 100);
-    }
-  }
-  const total = Math.max(0, subtotal - discount);
-  document.getElementById('priceSummary').innerHTML =
-    `Subtotal: <strong>${fmt(subtotal)}</strong> • Discount: <strong>-${fmt(discount)}</strong> • Payable COD: <strong>${fmt(total)}</strong>`;
-}
-
-function changeQty(idx, delta) {
-  state.cart[idx].qty += delta;
-  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-  save();
-  renderCart();
-}
-
-function applyCoupon() {
-  const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
-  const match = (state.coupons || []).find(c => c.active !== false && c.code.toUpperCase() === code);
-  if (!match) return toast('Invalid or inactive coupon');
-  state.coupon = match;
-  save();
-  renderCart();
-  toast(`Applied ${match.code}`);
-}
-
-function placeCODOrder() {
-  if (!state.cart.length) return toast('Bag is empty');
-  const name = document.getElementById('codName').value.trim();
-  const phone = document.getElementById('codPhone').value.trim();
-  const pin = document.getElementById('codPin').value.trim();
-  const addr = document.getElementById('codAddr').value.trim();
-  if (!name || !phone || !pin || !addr) return toast('Fill all COD details');
-
-  if (state.fraud.includes(phone) || state.fraud.includes(pin)) {
-    return toast('COD blocked for this number/pincode');
-  }
-  if (state.pincodes.length && !state.pincodes.includes(pin)) {
-    return toast('COD not serviceable on pincode ' + pin);
-  }
-
-  const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const cost = state.cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
-  const orderId = 'M4U-' + Math.floor(1000 + Math.random() * 9000);
-  const orderObj = {
-    id: orderId,
-    name,
-    phone,
-    pin,
-    addr,
-    amount: subtotal,
-    total: subtotal,
-    cost,
-    status: 'Order Placed',
-    courier: 'Assigned Soon',
-    tracking: 'PENDING'
-  };
-
-  state.orders.unshift(orderObj);
-  state.cart = [];
-  save();
-
-  if (window.M4U_CLOUD) {
-    const { db: rtdb, ref, get, set } = window.M4U_CLOUD;
-    const ordersRef = ref(rtdb, `${CLOUD_PATH}/orders`);
-    get(ordersRef).then((snap) => {
-      const existing = snap.val();
-      const list = Array.isArray(existing) ? existing : Object.values(existing || {});
-      list.unshift(orderObj);
-      return set(ordersRef, list);
-    }).catch(() => {});
-  }
-
-  document.getElementById('trackInput').value = orderId;
-  toast('COD Order Placed: ' + orderId);
-  go('track');
-}
-
-function renderTrack() {
-  const q = (document.getElementById('trackInput').value || '').trim().toUpperCase();
-  const order = q ? state.orders.find(o => String(o.id).toUpperCase() === q) : state.orders[0];
-  const box = document.getElementById('trackResult');
-  if (!order) {
-    box.innerHTML = '<div class="panel meta">No order found.</div>';
-    return;
-  }
-  const steps = ['Order Placed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'];
-  const currentIdx = Math.max(0, steps.indexOf(order.status));
-  box.innerHTML = `
-    <div class="panel">
-      <strong>Order ${order.id}</strong> — <span style="color:var(--ok);font-weight:800;">${order.status}</span>
-      <div class="meta" style="margin:4px 0 10px;">Courier: ${order.courier || '-'} • Tracking: ${order.tracking || '-'}</div>
-      <div class="timeline">
-        ${steps.map((s, idx) => `<div class="step"><span class="dot ${idx <= currentIdx ? 'done' : ''}"></span><span>${s}</span></div>`).join('')}
-      </div>
-    </div>`;
-}
-
-function renderProfile() {
-  document.getElementById('langSelect').value = state.lang;
-  const meta = state.appMeta || {};
-  document.getElementById('appVerBadge').textContent = 'v' + (meta.latestVersion || '1.2.0');
-  document.getElementById('appUpdateNote').textContent = (meta.releaseNotes && meta.releaseNotes.join(', ')) || 'Live app config synced';
-  document.getElementById('apkpureLink').href = meta.apkpureUrl || 'https://apkpure.com/';
-  document.getElementById('updateModalBody').textContent = `Latest version v${meta.latestVersion || '1.2.0'}. Tap Direct APK or APKPure.`;
-  document.getElementById('directApkBtn').href = meta.apkUrl || '#';
-
-  const wished = state.products.filter(p => state.wish.includes(p.id));
-  document.getElementById('wishlistGrid').innerHTML = wished.length ? wished.map(productCard).join('') : '<div class="meta">No wishlist items yet.</div>';
-}
-
-function setLang(l) {
-  state.lang = l;
-  localStorage.setItem('m4u_lang', l);
-  toast('Language updated');
-}
-
-function initModals() {
-  document.getElementById('countryOptions').innerHTML = Object.entries(CURRENCIES).map(([code, info]) =>
-    `<button class="btn btn-ghost" onclick="pickCountry('${code}')">${info.country} (${info.code} ${info.symbol})</button>`
-  ).join('');
-
-  const coupons = (state.coupons || []).filter(c => c.active !== false);
-  document.getElementById('couponList').innerHTML = coupons.map(c => `
-    <div class="panel" style="margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${c.code}</strong>
-        <button class="btn btn-primary" onclick="useCoupon('${c.code}')">Use</button>
-      </div>
-      <div class="meta">${c.channel || 'Promo'} • ${c.note || ''}</div>
-    </div>`).join('');
-}
-
-function pickCountry(code) {
-  state.country = code;
-  localStorage.setItem('m4u_country', code);
-  closeModal('countryModal');
-  renderHome();
-  toast('Currency updated');
-}
-
-function useCoupon(code) {
-  document.getElementById('couponInput').value = code;
-  closeModal('couponModal');
-  go('cart');
-  applyCoupon();
-}
-
-function applyAdScript() {
-  if (!state.adScript || state.adScript === adScriptInjected) return;
-  adScriptInjected = state.adScript;
-  const host = document.getElementById('adSlotContainer');
-  host.innerHTML = state.adScript;
-  host.querySelectorAll('script').forEach(oldScript => {
-    const s = document.createElement('script');
-    if (oldScript.src) s.src = oldScript.src;
-    else s.textContent = oldScript.textContent;
-    document.body.appendChild(s);
-  });
-}
-
-function attachRealtimeStore() {
-  if (!window.M4U_CLOUD) return;
-  const { db: rtdb, ref, onValue } = window.M4U_CLOUD;
-  onValue(ref(rtdb, CLOUD_PATH), (snap) => {
-    const cloud = snap.val();
-    if (!cloud) return;
-    const prods = Array.isArray(cloud.products) ? cloud.products : Object.values(cloud.products || {});
-    const coupons = Array.isArray(cloud.coupons) ? cloud.coupons : Object.values(cloud.coupons || {});
-    const orders = Array.isArray(cloud.orders) ? cloud.orders : Object.values(cloud.orders || {});
-    if (prods.length) state.products = prods;
-    if (coupons.length) state.coupons = coupons;
-    if (orders.length) state.orders = orders;
-    if (Array.isArray(cloud.pincodes)) state.pincodes = cloud.pincodes;
-    if (Array.isArray(cloud.fraud)) state.fraud = cloud.fraud;
-    state.maintenance = Boolean(cloud.maintenance);
-    if (cloud.bannerText) state.bannerText = cloud.bannerText;
-    if (cloud.adScript) state.adScript = cloud.adScript;
-    if (cloud.appMeta) state.appMeta = cloud.appMeta;
-    if (cloud.seo && cloud.seo.title) document.title = cloud.seo.title;
-
-    save();
-    initModals();
-    renderHome();
-    renderCats();
-    renderSearch();
-    renderTrack();
-    renderProfile();
-    applyAdScript();
-  });
-}
-
-window.addEventListener('m4u-firebase-ready', attachRealtimeStore);
-save();
-initModals();
-renderHome();
-if (window.M4U_CLOUD) attachRealtimeStore();
+const CLOUD_PATH='m4u_store';
+const CURRENCIES={IN:{country:'India',code:'INR',symbol:'₹',rate:1},US:{country:'USA',code:'USD',symbol:'$',rate:0.012},AE:{country:'UAE',code:'AED',symbol:'AED ',rate:0.044},GB:{country:'UK',code:'GBP',symbol:'£',rate:0.0095}};
+const FALLBACK_PRODUCTS=[{id:1,name:'Printed Cotton Kurti',cat:'Women',sub:'Kurtis',cost:140,price:299,mrp:799,emoji:'👗',images:[]},{id:2,name:'Oversized Men T-Shirt',cat:'Men',sub:'T-shirts',cost:110,price:199,mrp:599,emoji:'👕',images:[]}];
+const FALLBACK_COUPONS=[{code:'M4U20',type:'percent',value:20,minOrder:199,active:true,channel:'Telegram',note:'20% off'}];
+const state={country:localStorage.getItem('m4u_country')||'IN',lang:localStorage.getItem('m4u_lang')||'en',cart:JSON.parse(localStorage.getItem('m4u_cart')||'[]'),wish:JSON.parse(localStorage.getItem('m4u_wish')||'[]'),coupon:JSON.parse(localStorage.getItem('m4u_coupon')||'null'),orders:JSON.parse(localStorage.getItem('m4u_orders')||'[{"id":"M4U-1024","status":"Shipped","total":299,"courier":"Delhivery","tracking":"DLV99812"}]'),products:FALLBACK_PRODUCTS,coupons:FALLBACK_COUPONS,pincodes:['841428'],fraud:['9999900000'],maintenance:false,bannerText:'Use code M4U20',adScript:'',appMeta:{latestVersion:'1.2.0',apkpureUrl:'https://apkpure.com/',apkUrl:'#',releaseNotes:['Live sync']},activeCat:'Women',selectedPdp:null,selectedPdpImgIdx:0};
+let adInjected='';
+const toArr=v=>!v?[]:Array.isArray(v)?v.filter(Boolean):typeof v==='object'?Object.values(v).filter(Boolean):[];
+const norm=p=>{const imgs=Array.isArray(p.images)?p.images.filter(Boolean):[];const price=Number(p.price||99);return Object.assign({},p,{price,mrp:Number(p.mrp||price*2.4),images:imgs});};
+const fmt=inr=>{const c=CURRENCIES[state.country]||{code:'INR',symbol:'₹',rate:1};return c.symbol+(Number(inr||0)*c.rate).toFixed(c.code==='INR'?0:2);};
+const toast=m=>{const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2000);};
+function save(){localStorage.setItem('m4u_cart',JSON.stringify(state.cart));localStorage.setItem('m4u_wish',JSON.stringify(state.wish));localStorage.setItem('m4u_coupon',JSON.stringify(state.coupon));localStorage.setItem('m4u_orders',JSON.stringify(state.orders));document.getElementById('cartCount').textContent=state.cart.reduce((s,i)=>s+i.qty,0);}
+function go(p){document.querySelectorAll('main.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===p));if(p==='cats')renderCats();if(p==='search')renderSearch();if(p==='cart')renderCart();if(p==='track')renderTrack();if(p==='profile')renderProfile();}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function cardHtml(raw){const item=norm(raw);const off=Math.max(5,Math.round(((item.mrp-item.price)/item.mrp)*100));const wished=state.wish.map(String).includes(String(item.id));const thumb=item.images.length?`<img src="${item.images[0]}"/>`:(item.emoji||'🛍️');return `<div class="card"><div class="thumb" onclick="openPdp('${item.id}')">${thumb}</div><div class="card-body"><div class="title" onclick="openPdp('${item.id}')">${item.name}</div><div class="meta">${item.cat} • ${item.sub}</div><div class="price-row"><span class="price">${fmt(item.price)}</span><span class="mrp">${fmt(item.mrp)}</span><span class="off">${off}%</span></div><div style="display:flex;gap:6px;"><button class="btn btn-primary" style="flex:1;padding:7px;font-size:11px;" onclick="addToCart('${item.id}')">Add</button><button class="btn btn-ghost" style="padding:7px;font-size:11px;" onclick="toggleWish('${item.id}')">${wished?'♥':'♡'}</button></div></div></div>`;}
+function getCats(){const c=[...new Set(state.products.map(p=>p.cat||'General'))];return c.length?c:['Women','Men'];}
+function renderHome(){const cats=getCats();if(!cats.includes(state.activeCat))state.activeCat=cats[0];document.getElementById('tickerText').textContent=state.bannerText||'Use code M4U20';document.getElementById('maintOverlay').classList.toggle('show',Boolean(state.maintenance));document.getElementById('homeChips').innerHTML=`<button class="chip ${state.activeCat==='ALL'?'active':''}" onclick="filterHome('ALL')">All</button>`+cats.map(c=>`<button class="chip ${state.activeCat===c?'active':''}" onclick="filterHome('${c}')">${c}</button>`).join('');const list=state.activeCat==='ALL'?state.products:state.products.filter(p=>(p.cat||'General')===state.activeCat);document.getElementById('homeGrid').innerHTML=(list.length?list:state.products).map(cardHtml).join('');}
+function filterHome(c){state.activeCat=c;renderHome();}
+function renderCats(){const cats=getCats();if(!cats.includes(state.activeCat))state.activeCat=cats[0];document.getElementById('catSidebar').innerHTML=cats.map(c=>`<button class="cat-item ${state.activeCat===c?'active':''}" onclick="selectCat('${c}')">${c}</button>`).join('');document.getElementById('catProducts').innerHTML=state.products.filter(p=>(p.cat||'General')===state.activeCat).map(cardHtml).join('');}
+function selectCat(c){state.activeCat=c;renderCats();}
+function openPdp(id){const p=state.products.find(x=>String(x.id)===String(id));if(!p)return;state.selectedPdp=norm(p);state.selectedPdpImgIdx=0;renderPdp();go('pdp');}
+function renderPdp(){const p=state.selectedPdp;if(!p)return;const imgs=p.images||[];const main=imgs.length?`<img src="${imgs[state.selectedPdpImgIdx]||imgs[0]}"/>`:(p.emoji||'🛍️');const thumbs=imgs.length>1?`<div class="pdp-gallery">${imgs.map((s,i)=>`<img src="${s}" class="${i===state.selectedPdpImgIdx?'active':''}" onclick="state.selectedPdpImgIdx=${i};renderPdp();"/>`).join('')}</div>`:'';document.getElementById('pdpContent').innerHTML=`<div class="panel"><div class="thumb" style="border-radius:12px;margin-bottom:8px;">${main}</div>${thumbs}<h2 style="margin:0 0 6px;">${p.name}</h2><div class="price-row" style="margin-bottom:10px;"><span class="price" style="font-size:20px;">${fmt(p.price)}</span><span class="mrp">${fmt(p.mrp)}</span></div><button class="btn btn-primary" style="width:100%;" onclick="addToCart('${p.id}')">Add to Bag (COD)</button></div>`;document.getElementById('similarGrid').innerHTML=state.products.filter(x=>x.id!==p.id).slice(0,4).map(cardHtml).join('');}
+function addToCart(id){const p=state.products.find(x=>String(x.id)===String(id));if(!p)return;const f=state.cart.find(i=>String(i.id)===String(id));if(f)f.qty++;else state.cart.push({id:p.id,name:p.name,price:+p.price,cost:+(p.cost||0),qty:1});save();toast('Added to bag');}
+function toggleWish(id){const s=String(id);if(state.wish.map(String).includes(s))state.wish=state.wish.filter(x=>String(x)!==s);else state.wish.push(id);save();renderHome();}
+function renderSearch(){const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();document.getElementById('searchGrid').innerHTML=(!q?state.products:state.products.filter(p=>`${p.name} ${p.cat} ${p.sub}`.toLowerCase().includes(q))).map(cardHtml).join('');}
+function handlePhotoSearch(){toast('Matched picks');document.getElementById('searchGrid').innerHTML=state.products.slice(0,4).map(cardHtml).join('');}
+function renderCart(){const box=document.getElementById('cartItems');if(!state.cart.length){box.innerHTML='<div class="meta">Bag is empty.</div>';document.getElementById('priceSummary').textContent='';return;}box.innerHTML=state.cart.map((i,idx)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;"><div><b>${i.name}</b><div class="meta">${fmt(i.price)} × ${i.qty}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-ghost" onclick="changeQty(${idx},-1)">-</button><button class="btn btn-ghost" onclick="changeQty(${idx},1)">+</button></div></div>`).join('');const sub=state.cart.reduce((s,i)=>s+i.price*i.qty,0);let disc=0;if(state.coupon){const m=state.coupons.find(c=>c.active!==false&&c.code===state.coupon.code);if(m&&sub>=(+m.minOrder||0))disc=m.type==='flat'?+m.value:Math.round(sub*(+m.value)/100);}document.getElementById('priceSummary').innerHTML=`Subtotal: <b>${fmt(sub)}</b> • Discount: <b>-${fmt(disc)}</b> • COD: <b>${fmt(Math.max(0,sub-disc))}</b>`;}
+function changeQty(i,d){state.cart[i].qty+=d;if(state.cart[i].qty<=0)state.cart.splice(i,1);save();renderCart();}
+function applyCoupon(){const code=(document.getElementById('couponInput').value||'').trim().toUpperCase();const m=state.coupons.find(c=>c.active!==false&&c.code.toUpperCase()===code);if(!m)return toast('Invalid coupon');state.coupon=m;save();renderCart();toast('Applied '+m.code);}
+function placeCODOrder(){if(!state.cart.length)return toast('Bag empty');const name=codName.value.trim(),phone=codPhone.value.trim(),pin=codPin.value.trim(),addr=codAddr.value.trim();if(!name||!phone||!pin||!addr)return toast('Fill details');if(state.fraud.includes(phone)||state.fraud.includes(pin))return toast('COD blocked');const sub=state.cart.reduce((s,i)=>s+i.price*i.qty,0),cost=state.cart.reduce((s,i)=>s+(i.cost||0)*i.qty,0),id='M4U-'+Math.floor(1000+Math.random()*9000);const order={id,name,phone,pin,addr,amount:sub,total:sub,cost,status:'Order Placed',courier:'Assigned Soon',tracking:'PENDING'};state.orders.unshift(order);state.cart=[];save();if(window.M4U_CLOUD){const r=window.M4U_CLOUD.ref(window.M4U_CLOUD.db,CLOUD_PATH+'/orders');window.M4U_CLOUD.get(r).then(s=>{const l=toArr(s.val());l.unshift(order);return window.M4U_CLOUD.set(r,l);}).catch(()=>{});}trackInput.value=id;toast('Order '+id);go('track');}
+function renderTrack(){const q=(trackInput.value||'').trim().toUpperCase();const o=q?state.orders.find(x=>String(x.id).toUpperCase()===q):state.orders[0];if(!o){trackResult.innerHTML='<div class="panel meta">No order.</div>';return;}const steps=['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];const cur=Math.max(0,steps.indexOf(o.status));trackResult.innerHTML=`<div class="panel"><b>${o.id}</b> — <span style="color:var(--ok);font-weight:800;">${o.status}</span><div class="timeline" style="margin-top:8px;">${steps.map((s,i)=>`<div class="step"><span class="dot ${i<=cur?'done':''}"></span><span>${s}</span></div>`).join('')}</div></div>`;}
+function renderProfile(){langSelect.value=state.lang;const m=state.appMeta||{};appVerBadge.textContent='v'+(m.latestVersion||'1.2.0');appUpdateNote.textContent=(m.releaseNotes||[]).join(', ');apkpureLink.href=m.apkpureUrl||'https://apkpure.com/';updateModalBody.textContent='Latest v'+(m.latestVersion||'1.2.0');directApkBtn.href=m.apkUrl||'#';const w=state.products.filter(p=>state.wish.map(String).includes(String(p.id)));wishlistGrid.innerHTML=w.length?w.map(cardHtml).join(''):'<div class="meta">Empty</div>';}
+function setLang(l){state.lang=l;localStorage.setItem('m4u_lang',l);toast('Updated');}
+function initModals(){countryOptions.innerHTML=Object.entries(CURRENCIES).map(([k,v])=>`<button class="btn btn-ghost" onclick="pickCountry('${k}')">${v.country} (${v.symbol})</button>`).join('');couponList.innerHTML=state.coupons.filter(c=>c.active!==false).map(c=>`<div class="panel"><div style="display:flex;justify-content:space-between;"><b>${c.code}</b><button class="btn btn-primary" onclick="useCoupon('${c.code}')">Use</button></div><div class="meta">${c.note||''}</div></div>`).join('');}
+function pickCountry(k){state.country=k;localStorage.setItem('m4u_country',k);closeModal('countryModal');renderHome();}
+function useCoupon(c){couponInput.value=c;closeModal('couponModal');go('cart');applyCoupon();}
+function applyAdScript(){if(!state.adScript||state.adScript===adInjected)return;adInjected=state.adScript;adSlotContainer.innerHTML=state.adScript;adSlotContainer.querySelectorAll('script').forEach(o=>{const s=document.createElement('script');if(o.src)s.src=o.src;else s.textContent=o.textContent;document.body.appendChild(s);});}
+function attachRealtime(){if(!window.M4U_CLOUD)return;window.M4U_CLOUD.onValue(window.M4U_CLOUD.ref(window.M4U_CLOUD.db,CLOUD_PATH),snap=>{const c=snap.val();if(!c)return;if(Object.prototype.hasOwnProperty.call(c,'products')||c.productsCleared)state.products=toArr(c.products).map(norm);if(toArr(c.coupons).length)state.coupons=toArr(c.coupons);if(toArr(c.orders).length)state.orders=toArr(c.orders);if(Array.isArray(c.pincodes))state.pincodes=c.pincodes;if(Array.isArray(c.fraud))state.fraud=c.fraud;state.maintenance=Boolean(c.maintenance);if(c.bannerText)state.bannerText=c.bannerText;if(c.adScript)state.adScript=c.adScript;if(c.appMeta)state.appMeta=c.appMeta;save();initModals();renderHome();renderCats();renderSearch();renderTrack();renderProfile();applyAdScript();});}
+window.addEventListener('m4u-firebase-ready',attachRealtime);
+save();initModals();renderHome();if(window.M4U_CLOUD)attachRealtime();
 </script>
 </body>
 </html>
